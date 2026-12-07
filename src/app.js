@@ -416,7 +416,7 @@ function signInHTML() {
     <main class="landing-hero">
       <div class="landing-copy">
         <span class="label">${icon("spark", 12)} A shelf that reads back to you</span>
-        <h1>Never open<br />a bookmark<br /><em>again.</em></h1>
+        <h1>Never lose<br />the reason<br /><em>you saved it.</em></h1>
         <p class="landing-lede">Paste any link — an article, a repo, a post — and Shelf writes the note you would have written: the gist, the key points, where it will be useful. The notes live as plain Markdown on your disk and link to each other, so your shelf gets sharper every time you save.</p>
         <div class="landing-points">
           <span>${icon("check", 14)}No account needed</span>
@@ -477,29 +477,77 @@ function signInHTML() {
       </div>
     </main>
 
-    <section class="landing-steps" id="how">
-      <article class="landing-step">
-        <span class="landing-step-num mono">01</span>
-        <h3>Paste the link</h3>
-        <p>Shelf fetches the page, strips the navigation, and reads what is actually there.</p>
-      </article>
-      <article class="landing-step">
-        <span class="landing-step-num mono">02</span>
-        <h3>Get a note worth reopening</h3>
-        <p>What it is, five to seven specifics, why it matters, and the situations it will help in.</p>
-      </article>
-      <article class="landing-step">
-        <span class="landing-step-num mono">03</span>
-        <h3>Let it connect</h3>
-        <p>Concepts become themes, related notes link up, and a weekly wrapup brings the forgotten ones back.</p>
-      </article>
+    <section class="landing-flow" id="how">
+      <header class="flow-head">
+        <span class="flow-kicker mono">How it works</span>
+        <h2>A link goes in.<br />A note you can <em>think with</em> comes out.</h2>
+        <p>Five steps, all with your own model key: Shelf fetches the page, the model writes the note, and the note lands on your disk as a file you own.</p>
+      </header>
+
+      <ol class="flow-track">
+        <li class="flow-node">
+          <span class="flow-icon">${icon("link", 15)}</span>
+          <span class="flow-step mono">01</span>
+          <h3>You paste a link</h3>
+          <p>An article, a repo, a paper, a post — anything with a URL.</p>
+          <div class="flow-art">
+            <span class="flow-file">https://…/retrieval-fits</span>
+          </div>
+        </li>
+        <li class="flow-node">
+          <span class="flow-icon">${icon("refresh", 15)}</span>
+          <span class="flow-step mono">02</span>
+          <h3>Shelf reads the page</h3>
+          <p>Fetches it, strips menus and boilerplate, keeps the prose.</p>
+          <div class="flow-art">
+            <span class="flow-chip">nav removed</span>
+            <span class="flow-chip">3,140 words</span>
+          </div>
+        </li>
+        <li class="flow-node">
+          <span class="flow-icon">${icon("spark", 15)}</span>
+          <span class="flow-step mono">03</span>
+          <h3>Your model writes the note</h3>
+          <p>Gist, five to seven specifics, why it matters, where it helps.</p>
+          <div class="flow-art">
+            <span class="flow-art-line"><i></i>BM25 beat embeddings 8 of 10</span>
+            <span class="flow-art-line"><i></i>Index rebuilds in 40 ms</span>
+          </div>
+        </li>
+        <li class="flow-node">
+          <span class="flow-icon">${icon("folder", 15)}</span>
+          <span class="flow-step mono">04</span>
+          <h3>It lands as a file</h3>
+          <p>Markdown with frontmatter, in your folder, open in any editor.</p>
+          <div class="flow-art">
+            <span class="flow-file">notes/retrieval-fits.md<br />topics: [retrieval, search]</span>
+          </div>
+        </li>
+        <li class="flow-node">
+          <span class="flow-icon">${icon("graph", 15)}</span>
+          <span class="flow-step mono">05</span>
+          <h3>Notes connect — and answer</h3>
+          <p>Shared concepts link them; ask the shelf and answers come with citations.</p>
+          <div class="flow-art">
+            <span class="flow-chip">11 nodes</span>
+            <span class="flow-chip">cited answers</span>
+          </div>
+        </li>
+      </ol>
+
+      <div class="flow-loop">
+        <span class="flow-loop-arrow mono">↺</span>
+        <p><strong>Then it loops.</strong> Each new note links to the ones it shares concepts with, and the weekly wrapup brings back what you saved and never reopened — so the shelf answers better the longer you use it.</p>
+      </div>
     </section>
 
     <footer class="landing-foot">
       <span class="mono">Files you can read in any editor · Drive sync is optional</span>
+      <a class="landing-link" href="/privacy">Privacy</a>
+      <a class="landing-link" href="/terms">Terms</a>
       <details class="landing-help">
         <summary>Why does Google say “unverified app”?</summary>
-        <p>While the OAuth consent screen is in Testing, only accounts you add as test users can sign in. Add your own address under Google Cloud → OAuth consent screen → Test users. Removing that screen for everyone else needs Google's brand verification — the steps are in the README.</p>
+        <p>That screen appears while the OAuth consent screen is in Testing. Publish it under Google Cloud → Google Auth Platform → Audience → Publish app and the warning goes away: Shelf only asks for openid, email, profile and drive.file, so no scope review is needed. Only the app name and logo on the consent screen require a light brand verification.</p>
       </details>
       ${configWarningsHTML()}
     </footer>
@@ -1349,14 +1397,14 @@ function providerCardHTML(provider) {
   return `<article class="provider-card${provider.configured ? " ready" : ""}${provider.active ? " active" : ""}">
     <div class="provider-head">
       <strong>${esc(provider.label)}</strong>
-      ${provider.configured ? `<span class="pill ok">${provider.source === "env" ? "server key" : "your key"}</span>` : `<span class="pill">no key</span>`}
+      ${provider.configured ? `<span class="pill ok">${provider.source === "env" ? "server key" : provider.source === "session" ? "browser key" : "your key"}</span>` : `<span class="pill">no key</span>`}
     </div>
     <p class="provider-blurb">${esc(provider.blurb)}</p>
     <form class="provider-key" data-provider-key data-provider="${esc(provider.id)}">
       <input type="password" name="key" autocomplete="off" spellcheck="false" placeholder="${provider.configured ? esc(provider.hint) : "Paste your key"}" value="${esc(draft)}" ${keyBusy ? "disabled" : ""} aria-label="${esc(provider.label)} API key" />
       <button class="btn ghost sm" type="submit" ${keyBusy ? "disabled" : ""}>${keyBusy ? `<span class="spinner sm"></span>Saving…` : "Save key"}</button>
     </form>
-    <p class="provider-hint mono">${provider.configured ? `${esc(provider.hint)} · ${provider.source === "env" ? `from ${esc(provider.keyEnv)}` : "saved on this machine"}` : `or set ${esc(provider.keyEnv)}`}</p>
+    <p class="provider-hint mono">${provider.configured ? `${esc(provider.hint)} · ${provider.source === "env" ? `from ${esc(provider.keyEnv)}` : provider.source === "session" ? "kept in this browser" : "saved on this machine"}` : `or set ${esc(provider.keyEnv)}`}</p>
     ${
       provider.configured
         ? `<form class="provider-model" data-provider-model data-provider="${esc(provider.id)}">
@@ -1370,7 +1418,7 @@ function providerCardHTML(provider) {
     }
     <div class="provider-foot">
       <a href="${esc(provider.keysUrl)}" target="_blank" rel="noreferrer">Get a ${esc(provider.label)} key ${icon("external", 12)}</a>
-      ${provider.source === "file" ? `<button class="link-btn" data-action="provider-clear" data-provider="${esc(provider.id)}">Remove key</button>` : ""}
+      ${provider.source === "file" || provider.source === "session" ? `<button class="link-btn" data-action="provider-clear" data-provider="${esc(provider.id)}">Remove key</button>` : ""}
     </div>
   </article>`;
 }
@@ -1398,7 +1446,7 @@ function deployCardHTML() {
     <div class="sync-card">
       <div class="sync-copy">
         <strong>${serverless ? "Vercel deployment" : "Local machine"}</strong>
-        <p>${serverless ? "This deployment has no writable disk, so keys pasted above cannot be stored. Set OPENROUTER_API_KEY, OPENAI_API_KEY, ANTHROPIC_API_KEY or XAI_API_KEY in Vercel → Settings → Environment Variables, together with GOOGLE_CLIENT_ID, GOOGLE_CLIENT_SECRET, GOOGLE_REDIRECT_URI and SESSION_SECRET." : "Keys typed here are saved to .data/keys.json on this machine, never into your notes folder. For GitHub → Vercel, copy the same values into the project's Environment Variables; the README lists which ones."}</p>
+        <p>${serverless ? "No writable disk here, so a key pasted above is sealed into this browser's session cookie for 30 days, and all four providers work that way. Prefer one key for every visitor? Set OPENAI_API_KEY, ANTHROPIC_API_KEY, XAI_API_KEY or OPENROUTER_API_KEY in Vercel → Settings → Environment Variables. Drive sync still needs GOOGLE_CLIENT_ID, GOOGLE_CLIENT_SECRET, GOOGLE_REDIRECT_URI and SESSION_SECRET." : "Keys typed here are saved to .data/keys.json on this machine, never into your notes folder. For GitHub → Vercel, copy the same values into the project's Environment Variables; the README lists which ones."}</p>
       </div>
       <span class="pill">${serverless ? "env vars" : ".data/keys.json"}</span>
     </div>
@@ -1413,7 +1461,7 @@ function settingsPageHTML() {
       <div>
         ${labelHTML("03", "Settings")}
         <h1 class="page-title">Your models. Your keys.</h1>
-        <p class="page-sub">Shelf can read with OpenRouter, OpenAI, Anthropic or xAI. Paste a key, pick a model, and switch whenever you like — nothing is locked to one provider. Keys stay on the server and are never written into your notes.</p>
+        <p class="page-sub">Shelf can read with OpenRouter, OpenAI, Anthropic or xAI. Paste a key, pick a model, and switch whenever you like — nothing is locked to one provider. ${state.deploy.serverless ? "A pasted key is sealed into this browser's session cookie, and a server-wide key comes from environment variables. Either way it is never written into your notes." : "Keys stay on the server and are never written into your notes."}</p>
       </div>
       <span class="badge">${icon("key", 14)}${ai?.ready ? `${esc(ai.label)} · ${esc(shortModel(ai.model))}` : "no key yet"}</span>
     </div>

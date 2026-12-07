@@ -3,6 +3,10 @@
    and motion. Loaded after styles.css so it builds on the same tokens.
    ========================================================================== */
 
+html {
+  scroll-behavior: smooth;
+}
+
 .logo {
   display: block;
   flex: none;
@@ -65,6 +69,7 @@
 
 .landing-hero {
   flex: 1;
+  min-height: calc(100vh - 130px);
   width: 100%;
   max-width: 1660px;
   margin: 0 auto;
@@ -442,59 +447,247 @@
   animation-delay: 0.32s;
 }
 
-/* landing lower band */
+/* landing flow diagram */
 
-.landing-steps {
+.landing-flow {
   width: 100%;
   max-width: 1660px;
   margin: 0 auto;
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 14px;
+  padding-top: 18px;
+  border-top: 2px solid var(--ink);
+  scroll-margin-top: 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
 }
 
-.landing-step {
+.flow-head {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 8px clamp(20px, 4vw, 60px);
+  align-items: end;
+}
+
+.flow-kicker {
+  grid-column: 1 / -1;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 9.5px;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--ink-3);
+}
+
+.flow-kicker::before {
+  content: "";
+  width: 22px;
+  height: 2px;
+  background: var(--ink);
+  flex: none;
+}
+
+.flow-head h2 {
+  margin: 0;
+  font-size: clamp(20px, 2.3vw, 32px);
+  font-weight: 900;
+  letter-spacing: -0.035em;
+  line-height: 1.08;
+}
+
+.flow-head h2 em {
+  font-style: normal;
+  background: linear-gradient(transparent 64%, var(--yellow) 64%);
+}
+
+.flow-head p {
+  margin: 0;
+  max-width: 560px;
+  font-size: 12.5px;
+  line-height: 1.62;
+  color: var(--ink-2);
+  justify-self: start;
+}
+
+.flow-track {
+  list-style: none;
+  margin: 0;
+  padding: 4px 0 2px;
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 30px;
+}
+
+.flow-node {
   position: relative;
-  padding: 16px 18px 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 14px 15px 14px;
   background: var(--surface);
   border: 2px solid var(--ink);
   border-radius: 9px;
   box-shadow: var(--sh-sm);
-  transition: transform 0.16s ease, box-shadow 0.16s ease;
   animation: riseIn 0.5s backwards;
+  transition: transform 0.16s ease, box-shadow 0.16s ease;
 }
 
-.landing-step:nth-child(2) {
-  animation-delay: 0.08s;
+.flow-node:nth-child(2) {
+  animation-delay: 0.06s;
 }
 
-.landing-step:nth-child(3) {
-  animation-delay: 0.16s;
+.flow-node:nth-child(3) {
+  animation-delay: 0.12s;
 }
 
-.landing-step:hover {
+.flow-node:nth-child(4) {
+  animation-delay: 0.18s;
+}
+
+.flow-node:nth-child(5) {
+  animation-delay: 0.24s;
+}
+
+.flow-node:hover {
   transform: translateY(-3px);
   box-shadow: var(--sh);
 }
 
-.landing-step-num {
-  font-size: 10px;
-  color: var(--ink-4);
-  letter-spacing: 0.14em;
+.flow-node + .flow-node::before {
+  content: "";
+  position: absolute;
+  left: -25px;
+  top: 27px;
+  width: 18px;
+  height: 2px;
+  background: var(--ink);
 }
 
-.landing-step h3 {
-  margin: 6px 0 5px;
-  font-size: 16px;
+.flow-node + .flow-node::after {
+  content: "";
+  position: absolute;
+  left: -9px;
+  top: 22px;
+  border: 5px solid transparent;
+  border-left-color: var(--ink);
+  border-right-width: 0;
+}
+
+.flow-icon {
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  flex: none;
+  border: 1.6px solid var(--ink);
+  border-radius: 6px;
+  background: var(--paper);
+  color: var(--ink);
+}
+
+.flow-step {
+  position: absolute;
+  top: 15px;
+  right: 14px;
+  font-size: 9.5px;
+  letter-spacing: 0.16em;
+  color: var(--ink-4);
+}
+
+.flow-node h3 {
+  margin: 4px 0 0;
+  font-size: 13.5px;
   font-weight: 900;
   letter-spacing: -0.02em;
+  line-height: 1.25;
 }
 
-.landing-step p {
+.flow-node p {
   margin: 0;
-  font-size: 12.5px;
-  line-height: 1.55;
+  font-size: 11.5px;
+  line-height: 1.5;
   color: var(--ink-2);
+}
+
+.flow-art {
+  margin-top: auto;
+  padding-top: 8px;
+  border-top: 1.5px dashed var(--line-mid);
+  display: flex;
+  flex-wrap: wrap;
+  align-content: flex-start;
+  gap: 4px;
+  min-height: 34px;
+  color: var(--ink-3);
+}
+
+.flow-art-line {
+  display: flex;
+  align-items: baseline;
+  gap: 5px;
+  width: 100%;
+  font-size: 10px;
+  line-height: 1.4;
+  color: var(--ink-3);
+}
+
+.flow-art-line i {
+  width: 5px;
+  height: 5px;
+  flex: none;
+  border: 1px solid var(--ink);
+  border-radius: 1px;
+  background: var(--acid);
+  transform: translateY(-1px);
+}
+
+.flow-chip {
+  font-family: var(--font-mono);
+  font-size: 9px;
+  letter-spacing: 0.04em;
+  padding: 2px 6px;
+  border: 1.2px solid var(--line-mid);
+  border-radius: 999px;
+  background: var(--paper);
+  color: var(--ink-2);
+  white-space: nowrap;
+}
+
+.flow-file {
+  font-family: var(--font-mono);
+  font-size: 9.5px;
+  line-height: 1.5;
+  color: var(--ink-2);
+  overflow-wrap: anywhere;
+}
+
+.flow-loop {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 11px 14px;
+  background: var(--paper-2);
+  border: 1.5px dashed var(--line-mid);
+  border-left: 4px solid var(--yellow);
+  border-radius: 6px;
+}
+
+.flow-loop-arrow {
+  flex: none;
+  font-size: 17px;
+  line-height: 1;
+  color: var(--ink-3);
+}
+
+.flow-loop p {
+  margin: 0;
+  font-size: 11.5px;
+  line-height: 1.62;
+  color: var(--ink-2);
+}
+
+.flow-loop strong {
+  color: var(--ink);
 }
 
 .landing-foot {
@@ -1163,10 +1356,35 @@
   }
 }
 
-@media (max-width: 860px) {
-  .landing-steps {
+@media (max-width: 1180px) {
+  .flow-track {
+    grid-template-columns: 1fr;
+    gap: 22px;
+  }
+
+  .flow-head {
     grid-template-columns: 1fr;
   }
+
+  .flow-node + .flow-node::before {
+    left: 20px;
+    top: -20px;
+    width: 2px;
+    height: 13px;
+  }
+
+  .flow-node + .flow-node::after {
+    left: 16px;
+    top: -9px;
+    border: 5px solid transparent;
+    border-top-color: var(--ink);
+    border-bottom-width: 0;
+    border-left-color: transparent;
+    border-right-width: 5px;
+  }
+}
+
+@media (max-width: 860px) {
 
   .landing-flag {
     display: none;

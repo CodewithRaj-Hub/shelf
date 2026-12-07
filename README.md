@@ -101,7 +101,6 @@ in `:free` and any model with non-zero pricing. Free models still require a key.
 
 ```env
 PORT=5180
-# Company proxy, e.g. rb-proxy-in.bosch.com:8080.
 # Leave blank and the server reads it from the Windows proxy (PAC) settings.
 SHELF_PROXY=
 ```
@@ -210,7 +209,7 @@ on.
 | `fetch failed` after approving the Google prompt | The server process has no route out. Check the proxy row below. |
 | Capture fails with `Could not resolve <site>` / `fetch failed`, but the same link opens in your browser | Your network goes out through a company proxy that Node ignores. The server reads `SHELF_PROXY` or your Windows proxy (PAC) settings automatically; verify the detected route with `node server/net.mjs`. If the proxy needs a personal sign-in, run `node server/net.mjs` to see the refusal and ask IT for a proxy account. |
 | Capture fails with a model error | No provider key yet, a rejected key, or a free-tier 429. Open Settings → Models and add a key; the error text names the provider and the fix. |
-| Keys do not save on Vercel | Serverless has no writable disk. Set the provider key as an environment variable instead (see Deploying to Vercel). |
+| Keys do not save on Vercel | Serverless has no writable disk, so a pasted key is sealed into the session cookie instead. If that fails, the cookie is full — remove a key you no longer use, or set the provider key as an environment variable. |
 | Port already in use | Change `PORT` in `.env`, and register that port as an extra redirect URI (`http://localhost:<port>/auth/google/callback`). |
 | Cookie ignored / instantly signed out | You opened `127.0.0.1` instead of `localhost`. |
 
@@ -241,7 +240,8 @@ server/local-vault.mjs filesystem vault
 server/net.mjs        outbound HTTP: company proxy detection + tunneling
 server/ai.mjs         URL fetch, extraction, provider-agnostic model calls
 server/providers.mjs  provider registry (OpenRouter, OpenAI, Anthropic, xAI)
-server/keyring.mjs    BYOK key storage in .data/keys.json
+server/keyring.mjs    BYOK keys: .data/keys.json, or the sealed cookie on Vercel
+server/legal.mjs      privacy policy and terms pages (/privacy, /terms)
 server/ai-settings.mjs active provider/model per session
 server/sync.mjs       local folder -> Google Drive copy
 server/markdown.mjs   OKF note build + parse
@@ -273,7 +273,11 @@ and press **Use provider**. Switching provider or model takes effect on the next
 capture, chat question or brief — no restart.
 
 - A key pasted in the UI is written to `.data/keys.json` (owner-only, outside the
-  vault) and overrides the environment variable of the same name.
+  vault) and overrides the environment variable of the same name. A serverless
+  deploy has no writable disk, so there the key is sealed into the session cookie
+  instead and labelled **browser key** — encrypted, `HttpOnly`, and tied to that
+  browser for the cookie's 30 days. All four providers work that way, and the
+  "Remove key" button clears it.
 - A key that comes from `.env` is labelled **server key**. A server-wide
   `OPENROUTER_API_KEY` is restricted to models ending in `:free`; a key you paste
   yourself pays for its own calls, so any model is allowed.
@@ -364,8 +368,10 @@ path to it. `index.html`, `logo.svg` and `src/` are bundled with the function by
 6. **What differs on Vercel** (all expected, not bugs):
    - Local-folder mode is disabled — the serverless filesystem is read-only and
      ephemeral. Drive mode is the storage there.
-   - Keys must come from environment variables. Pasting a key in Settings reports
-     that this deployment cannot write to disk and points at the env var.
+   - Pasting a key in Settings works. With no writable disk the key is sealed into
+     the session cookie (AES-GCM, `HttpOnly`, 30 days) and labelled **browser
+     key**, so it applies to that browser only. A key in an environment variable
+     is labelled **server key** and applies to every visitor.
    - Sessions travel in an encrypted cookie sealed with `SESSION_SECRET` instead
      of `.data/sessions.json`.
    - Reopen counts (`activity.json`) live in memory and can reset between

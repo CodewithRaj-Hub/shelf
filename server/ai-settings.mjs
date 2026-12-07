@@ -16,8 +16,8 @@ import {
 // the app asking for an OpenRouter key.
 function activeProvider(session) {
   const wanted = providerById(session?.provider)?.id ?? DEFAULT_PROVIDER;
-  if (keyFor(wanted).key) return wanted;
-  const fallback = PROVIDERS.find((provider) => keyFor(provider.id).key);
+  if (keyFor(wanted, session).key) return wanted;
+  const fallback = PROVIDERS.find((provider) => keyFor(provider.id, session).key);
   return fallback?.id ?? wanted;
 }
 
@@ -30,7 +30,7 @@ export function selectionOf(session) {
 export function aiFor(session) {
   const { provider, model } = selectionOf(session);
   const entry = providerById(provider);
-  const { key, source } = keyFor(provider);
+  const { key, source } = keyFor(provider, session);
   if (!key) return null;
   return {
     provider,
@@ -50,7 +50,7 @@ export function aiState(session) {
   const active = selectionOf(session);
   const activeProviderId = active.provider;
   const providers = PROVIDERS.map((provider) => {
-    const status = keyStatus(provider.id);
+    const status = keyStatus(provider.id, session);
     return {
       id: provider.id,
       label: provider.label,

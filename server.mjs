@@ -26,6 +26,7 @@ import { keyFor, keyStatus, removeKey, saveKey } from "./server/keyring.mjs";
 import { syncLocalToDrive } from "./server/sync.mjs";
 import { loadActivity, recordOpen } from "./server/activity.mjs";
 import { buildKnowledge } from "./server/knowledge.mjs";
+import { privacyHTML, termsHTML } from "./server/legal.mjs";
 import { askLibrary } from "./server/chat.mjs";
 import { buildWrapup, writeBrief } from "./server/wrapup.mjs";
 import { buildBundle, buildWrapupMarkdown } from "./server/okf.mjs";
@@ -38,7 +39,8 @@ const vaultFor = (session) => (session.mode === "local" ? localVault : driveVaul
 const knowledgeFor = (vault) =>
   buildKnowledge({ items: vault.items, shelves: vault.shelves, activity: loadActivity() });
 const serverless = Boolean(process.env.VERCEL);
-const anyAiKey = () => PROVIDERS.some((provider) => keyStatus(provider.id).configured);
+const anyAiKey = (session = null) =>
+  PROVIDERS.some((provider) => keyStatus(provider.id, session).configured);
 
 function requireAi(session) {
   const ai = aiFor(session);
@@ -134,8 +136,10 @@ async function handleApi(request, response, url) {
   const pathname = url.pathname;
 
   if (pathname === "/api/config" && request.method === "GET") {
+    const cookies = parseCookies(request.headers.cookie ?? "");
+    const current = getSession(cookies.shelf_session ?? "");
     return sendJson(response, 200, {
-      configured: { google: googleConfigured(), ai: anyAiKey() },
+      configured: { google: googleConfigured(), ai: anyAiKey(current) },
       providers: PROVIDERS.map((provider) => ({
         id: provider.id,
         label: provider.label,
@@ -319,7 +323,7 @@ async function handleApi(request, response, url) {
       okfVersion: "0.3",
       ai: aiState(session),
       sync: session.syncPending ? { pending: true, root: session.syncPending } : null,
-      configured: { google: googleConfigured(), ai: anyAiKey() },
+      configured: { google: googleConfigured(), ai: anyAiKey(session) },
     });
   }
 
@@ -338,8 +342,8 @@ async function handleApi(request, response, url) {
       error.status = 400;
       throw error;
     }
-    if (body.clear) removeKey(provider.id);
-    else saveKey(provider.id, body.key);
+    if (body.clear) removeKey(provider.id, session);
+    else saveKey(provider.id, body.key, session);
     return sendJson(
       response,
       200,
@@ -358,7 +362,7 @@ async function handleApi(request, response, url) {
       error.status = 400;
       throw error;
     }
-    const { key, source } = keyFor(provider.id);
+    const { key, source } = keyFor(provider.id, session);
     if (!key) {
       const error = new Error(`Add a ${provider.label} key first, then pick a model.`);
       error.status = 400;
@@ -680,6 +684,14 @@ export async function handler(request, response) {
   try {
     if (url.pathname.startsWith("/api/") || url.pathname.startsWith("/auth/")) {
       await handleApi(request, response, url);
+      return;
+    }
+    if (url.pathname === "/privacy" || url.pathname === "/terms") {
+      response.writeHead(200, {
+        "content-type": "text/html; charset=utf-8",
+        "cache-control": "no-store",
+      });
+      response.end(url.pathname === "/privacy" ? privacyHTML() : termsHTML());
       return;
     }
     await serveStatic(request, response, url.pathname);
