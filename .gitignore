@@ -1,0 +1,12 @@
+.env
+.env.local
+.data/
+node_modules/
+server.log
+
+# Local BookShelf vault (default folder inside the project)
+/BookShelf/
+
+# Freebuff chat workspace artifacts (not project code)
+.cloud-attachments/
+.freebuff/
