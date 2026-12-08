@@ -31,15 +31,23 @@ const iconPaths = {
   sync: "M4 11a8 8 0 0 1 13.7-5.6L20 8M20 4v4h-4M20 13a8 8 0 0 1-13.7 5.6L4 16M4 20v-4h4",
   shield: "M12 3l7 3v6c0 4.2-2.8 7.5-7 9-4.2-1.5-7-4.8-7-9V6l7-3Z",
   chevron: "M9 6l6 6-6 6",
+  palette: "M12 3a9 9 0 1 0 0 18h1.6a2.3 2.3 0 0 0 1.6-4l-.5-.6a2.3 2.3 0 0 1 1.7-3.9H19a2 2 0 0 0 2-2 9 9 0 0 0-9-9Z",
+  menu: "M4 7h16M4 12h16M4 17h16"
 };
 
 function logoHTML(size = 26) {
-  return `<svg class="logo" width="${size}" height="${size}" viewBox="0 0 32 32" role="img" aria-label="Shelf">
-    <rect width="32" height="32" rx="7" fill="#2b2a27"/>
-    <rect x="7" y="8.5" width="5" height="12.5" rx="1.2" fill="#fadd7c"/>
-    <rect x="14" y="11" width="4.2" height="10" rx="1.1" fill="#8be4b6"/>
-    <rect x="20.2" y="6.8" width="5" height="14.2" rx="1.2" fill="#fa9387"/>
-    <rect x="6.2" y="21.8" width="19.6" height="2.6" rx="1.3" fill="#f8f5ee"/>
+  return `<svg class="logo" width="${size}" height="${size}" viewBox="0 0 64 64" role="img" aria-label="Shelf">
+    <rect x="7" y="11" width="44" height="24" rx="8" fill="#7b5dff"/>
+    <rect x="20" y="37" width="44" height="24" rx="8" fill="#7b5dff"/>
+    <rect x="4" y="7" width="44" height="24" rx="8" fill="#ffd5ab" stroke="#27272d" stroke-width="3"/>
+    <rect x="17" y="33" width="44" height="24" rx="8" fill="#ffd5ab" stroke="#27272d" stroke-width="3"/>
+    <rect x="9.5" y="13" width="5.5" height="14" rx="1.4" fill="#2cc6f0"/>
+    <rect x="17.5" y="16" width="5" height="11" rx="1.4" fill="#ffc333"/>
+    <rect x="25" y="11.5" width="5.5" height="15.5" rx="1.4" fill="#17b978"/>
+    <rect x="22" y="39" width="5.5" height="14" rx="1.4" fill="#7b5dff"/>
+    <rect x="30" y="42" width="5" height="11" rx="1.4" fill="#ffc333"/>
+    <rect x="37.5" y="37.5" width="5.5" height="15.5" rx="1.4" fill="#e63a36"/>
+    <path d="M55 3.5l1.6 4.4 4.4 1.6-4.4 1.6L55 15.5l-1.6-4.4L49 9.5l4.4-1.6z" fill="#ffc333" stroke="#27272d" stroke-width="1.4" stroke-linejoin="round"/>
   </svg>`;
 }
 
@@ -104,6 +112,8 @@ const state = {
   toast: null,
   shelfFilter: "All",
   quoteIndex: 0,
+  theme: "paper",
+  menuOpen: false,
   notes: {},
   vault: { file: "", content: "", loading: false },
   graph: { showShelves: true, showConcepts: true, showLinks: true, selected: null },
@@ -118,6 +128,8 @@ const state = {
   wiki: { busy: false },
   sync: { pending: false, root: "", busy: false, autoTried: false },
   settings: { error: "", note: "", saved: "", drafts: {} },
+  // provider id → { loading, live, models } for the model dropdowns
+  modelLists: {},
   noteState: {},
 };
 
@@ -130,6 +142,7 @@ const viewTitles = {
   review: "Review",
   vault: "Files",
   settings: "Settings",
+  themes: "Themes",
 };
 
 if (state.authError) history.replaceState(null, "", window.location.pathname);
@@ -137,6 +150,128 @@ if (state.authError) history.replaceState(null, "", window.location.pathname);
 const app = document.getElementById("app");
 const overlayRoot = document.getElementById("overlay-root");
 const toastRoot = document.getElementById("toast-root");
+
+/* ------------------------------------------------------------------ */
+/* themes                                                              */
+/* ------------------------------------------------------------------ */
+
+const THEMES = [
+  {
+    id: "paper",
+    name: "First Edition",
+    tone: "Light",
+    blurb: "Ink on warm paper with a cobalt accent. The original binding.",
+    swatches: ["#eee9df", "#f8f5ee", "#2b2a27", "#3554f5", "#fadd7c"],
+    chrome: "#eee9df",
+  },
+  {
+    id: "coral",
+    name: "Coral Parchment",
+    tone: "Light",
+    blurb: "Cream canvas, terracotta coral, warm near-black ink.",
+    swatches: ["#faf9f5", "#efe9de", "#141413", "#cc785c", "#e8a55a"],
+    chrome: "#faf9f5",
+  },
+  {
+    id: "iris",
+    name: "Midnight Iris",
+    tone: "Dark",
+    blurb: "Near-black canvas with a single lavender-blue accent.",
+    swatches: ["#010102", "#0f1011", "#f7f8f8", "#5e6ad2", "#8a8f98"],
+    chrome: "#010102",
+  },
+  {
+    id: "ledger",
+    name: "Lavender Ledger",
+    tone: "Light",
+    blurb: "Cool white pages, indigo ink, lilac bands.",
+    swatches: ["#fbfcfd", "#edecfb", "#28253b", "#5266eb", "#9cb4e8"],
+    chrome: "#fbfcfd",
+  },
+  {
+    id: "nocturne",
+    name: "Violet Nocturne",
+    tone: "Dark",
+    blurb: "Indigo night with pale violet and a deep-teal edge.",
+    swatches: ["#1b1938", "#232045", "#f4f2ff", "#c9b4fa", "#0e3030"],
+    chrome: "#1b1938",
+  },
+  {
+    id: "fern",
+    name: "Fern & Foolscap",
+    tone: "Light",
+    blurb: "Herbarium paper, forest ink, mossy greens.",
+    swatches: ["#f2f0e6", "#faf8f0", "#1f2a22", "#2f6b4f", "#a8cf6a"],
+    chrome: "#f2f0e6",
+  },
+  {
+    id: "scarlet",
+    name: "Scarlet Asphalt",
+    tone: "Dark",
+    blurb: "Charcoal metal with a racing-red accent.",
+    swatches: ["#121212", "#1d1d1f", "#f5f3ef", "#e03131", "#ffc93c"],
+    chrome: "#121212",
+  },
+  {
+    id: "confetti",
+    name: "Confetti Press",
+    tone: "Light",
+    blurb: "Shelf cream, violet type, coral and cyan sparks.",
+    swatches: ["#fdf3dd", "#fffaf0", "#23202a", "#6f52e0", "#fc6c7c"],
+    chrome: "#fdf3dd",
+  },
+];
+
+const THEME_KEY = "shelf.theme";
+const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
+
+function themeById(id) {
+  return THEMES.find((theme) => theme.id === id) ?? THEMES[0];
+}
+
+function storedTheme() {
+  try {
+    return localStorage.getItem(THEME_KEY) ?? THEMES[0].id;
+  } catch {
+    return THEMES[0].id;
+  }
+}
+
+function setTheme(id, { save = false } = {}) {
+  const theme = themeById(id);
+  state.theme = theme.id;
+  document.documentElement.dataset.theme = theme.id;
+  document.querySelector('meta[name="theme-color"]')?.setAttribute("content", theme.chrome);
+  if (!save) return;
+  try {
+    localStorage.setItem(THEME_KEY, theme.id);
+  } catch {
+    /* private mode: the theme still applies for this visit */
+  }
+}
+
+setTheme(storedTheme());
+
+function applyTheme(id) {
+  const commit = () => {
+    setTheme(id, { save: true });
+    render();
+  };
+  // A view transition cross-fades the old palette into the new one; browsers
+  // without it (or with reduced motion, or a hidden tab) just swap instantly.
+  let crossFade = false;
+  if (typeof document.startViewTransition === "function" && !reduceMotion.matches && !document.hidden) {
+    try {
+      const transition = document.startViewTransition(commit);
+      transition?.finished?.catch(() => {});
+      crossFade = true;
+    } catch {
+      crossFade = false;
+    }
+  }
+  if (!crossFade) commit();
+  showToast(`${themeById(id).name} applied.`);
+}
 
 let captureTimers = [];
 let toastTimer = 0;
@@ -599,8 +734,8 @@ function sidebarHTML() {
   const on = (kind, id) =>
     view.kind === kind && (kind !== "shelf" || view.id === id) ? " on" : "";
 
-  return `<aside class="sidebar">
-    <div class="brand">${logoHTML(28)}<span class="brand-word">SHELF</span></div>
+  return `<aside class="sidebar${state.menuOpen ? " open" : ""}" id="shelf-nav">
+    <div class="brand">${logoHTML(28)}<span class="brand-word">SHELF</span><button class="icon-btn drawer-close" data-action="menu-close" aria-label="Close menu">${icon("close", 16)}</button></div>
     <nav class="nav">
       ${labelHTML("01", "Library", "nav-label")}
       <button class="nav-item${on("home")}" data-action="nav" data-nav="home">${icon("home", 17)}Home<span class="count">${total}</span></button>
@@ -612,6 +747,7 @@ function sidebarHTML() {
       <button class="nav-item${on("review")}" data-action="nav" data-nav="review">${icon("check", 17)}Review<span class="count">${state.knowledge?.stats?.unread ?? 0}</span></button>
       ${labelHTML("03", "Setup", "nav-label")}
       <button class="nav-item${on("settings")}" data-action="nav" data-nav="settings">${icon("settings", 17)}Models &amp; sync${state.ai?.ready ? "" : `<span class="count hot">!</span>`}</button>
+      <button class="nav-item${on("themes")}" data-action="nav" data-nav="themes">${icon("palette", 17)}Themes</button>
       ${labelHTML("04", "Shelves", "nav-label")}
       <div class="shelf-list">
         ${state.shelves
@@ -624,6 +760,7 @@ function sidebarHTML() {
       </div>
     </nav>
     <div class="sidebar-foot">
+      <div class="drawer-actions">${aiControlHTML()}<button class="btn ghost sm" data-action="logout">${icon("exit", 14)}Sign out</button></div>
       <div class="vault-card">
         ${labelHTML("05", "Vault")}
         <div class="vault-path" title="${esc(state.storage?.label ?? "")}">${state.mode === "local" ? icon("folder", 15) : icon("cloud", 15)}<span>${esc(storageShortLabel())}</span></div>
@@ -672,12 +809,13 @@ function userHTML() {
 
 function headerHTML() {
   return `<header class="header">
+    <button class="icon-btn menu-btn" data-action="menu-toggle" aria-label="Open menu" aria-controls="shelf-nav" aria-expanded="${state.menuOpen}">${icon("menu", 18)}</button>
     <button class="search-trigger" data-action="search-open">${icon("search", 16)}<span>Search shelves, links and topics</span><kbd>⌘K</kbd></button>
     <div class="header-right">
       ${aiControlHTML()}
       ${userHTML()}
       <button class="icon-btn" data-action="logout" title="Sign out" aria-label="Sign out">${icon("exit", 16)}</button>
-      <button class="btn primary sm" data-action="capture-open">${icon("plus", 15)}Paste a link</button>
+      <button class="btn primary sm capture-btn" data-action="capture-open" aria-label="Paste a link">${icon("plus", 15)}<span class="capture-label">Paste a link</span></button>
     </div>
   </header>`;
 }
@@ -1390,10 +1528,39 @@ function reviewPageHTML() {
 /* vault page                                                          */
 /* ------------------------------------------------------------------ */
 
+// The dropdown asks the server for the provider's live model list once per page
+// view; until it answers (or if it cannot) the suggested ids are used.
+function ensureModelLists() {
+  if (state.view.kind !== "settings") return;
+  for (const provider of state.ai.providers ?? []) {
+    if (!provider.configured || state.modelLists[provider.id]) continue;
+    state.modelLists[provider.id] = { loading: true, models: [] };
+    api(`/api/providers/models?provider=${encodeURIComponent(provider.id)}`)
+      .then((data) => {
+        state.modelLists[provider.id] = {
+          models: Array.isArray(data?.models) ? data.models : [],
+          live: Boolean(data?.live),
+        };
+      })
+      .catch(() => {
+        state.modelLists[provider.id] = { models: [], live: false };
+      })
+      .finally(() => {
+        if (state.view.kind === "settings") render();
+      });
+  }
+}
+
 function providerCardHTML(provider) {
   const keyBusy = isBusy(`key:${provider.id}`);
   const modelBusy = isBusy(`model:${provider.id}`);
   const draft = state.settings.drafts[provider.id] ?? "";
+  const list = state.modelLists[provider.id];
+  const choices = list?.models?.length ? list.models : provider.models;
+  // A saved id can point at a model the provider has since retired. Once the
+  // live list is in, preselect the first real one instead of a dead id.
+  const missing = Boolean(list?.live && provider.model && !choices.some((model) => model.id === provider.model));
+  const inputModel = missing ? choices[0]?.id ?? "" : provider.model || choices[0]?.id || "";
   return `<article class="provider-card${provider.configured ? " ready" : ""}${provider.active ? " active" : ""}">
     <div class="provider-head">
       <strong>${esc(provider.label)}</strong>
@@ -1404,16 +1571,23 @@ function providerCardHTML(provider) {
       <input type="password" name="key" autocomplete="off" spellcheck="false" placeholder="${provider.configured ? esc(provider.hint) : "Paste your key"}" value="${esc(draft)}" ${keyBusy ? "disabled" : ""} aria-label="${esc(provider.label)} API key" />
       <button class="btn ghost sm" type="submit" ${keyBusy ? "disabled" : ""}>${keyBusy ? `<span class="spinner sm"></span>Saving…` : "Save key"}</button>
     </form>
-    <p class="provider-hint mono">${provider.configured ? `${esc(provider.hint)} · ${provider.source === "env" ? `from ${esc(provider.keyEnv)}` : provider.source === "session" ? "kept in this browser" : "saved on this machine"}` : `or set ${esc(provider.keyEnv)}`}</p>
+    <p class="provider-hint mono">${provider.configured ? `${esc(provider.hint)} · ${provider.source === "env" ? `from ${esc(provider.keyEnv)}` : provider.source === "session" ? (state.ai?.backup ? "kept in this browser · backed up to your Drive" : "kept in this browser") : "saved on this machine"}` : `or set ${esc(provider.keyEnv)}`}</p>
     ${
       provider.configured
         ? `<form class="provider-model" data-provider-model data-provider="${esc(provider.id)}">
-            <input name="model" list="models-${esc(provider.id)}" value="${esc(provider.model || provider.models[0]?.id || "")}" spellcheck="false" aria-label="${esc(provider.label)} model id" />
-            <datalist id="models-${esc(provider.id)}">${provider.models
-              .map((model) => `<option value="${esc(model.id)}">${esc(model.label)}</option>`)
+            <input name="model" list="models-${esc(provider.id)}" value="${esc(inputModel)}" spellcheck="false" aria-label="${esc(provider.label)} model id" />
+            <datalist id="models-${esc(provider.id)}">${choices
+              .map(
+                (model) =>
+                  `<option value="${esc(model.id)}"${provider.freeOnly && !model.id.endsWith(":free") ? " disabled" : ""}>${esc(model.label)}${provider.freeOnly && !model.id.endsWith(":free") ? " · needs your own key" : ""}</option>`
+              )
               .join("")}</datalist>
             <button class="btn ${provider.active ? "ghost" : "primary"} sm" type="submit" ${modelBusy ? "disabled" : ""}>${modelBusy ? `<span class="spinner sm"></span>Using…` : provider.active ? "Use" : "Use provider"}</button>
-          </form>`
+          </form>
+          ${list?.loading ? `<p class="provider-hint mono">Loading the ${esc(provider.label)} model list…</p>` : ""}
+          ${list && !list.loading && !list.live ? `<p class="provider-hint mono">Could not load the live list — these are suggested ids; type any ${esc(provider.label)} model id.</p>` : ""}
+          ${missing ? `<p class="provider-hint mono">${esc(provider.model)} is no longer offered — pick one below.</p>` : ""}
+          ${provider.freeOnly ? `<p class="provider-hint mono">The server key covers :free models only — paste your own OpenRouter key to use paid ones.</p>` : ""}`
         : ""
     }
     <div class="provider-foot">
@@ -1477,6 +1651,36 @@ function settingsPageHTML() {
 
     ${syncCardHTML()}
     ${deployCardHTML()}
+  </div>`;
+}
+
+function themeCardHTML(theme) {
+  const active = theme.id === state.theme;
+  return `<button class="theme-card${active ? " on" : ""}" data-action="theme-set" data-theme="${theme.id}" aria-pressed="${active}">
+    <span class="theme-swatches" aria-hidden="true">${theme.swatches.map((color) => `<i style="background:${color}"></i>`).join("")}</span>
+    <span class="theme-name">${esc(theme.name)}</span>
+    <span class="theme-blurb">${esc(theme.blurb)}</span>
+    <span class="theme-foot"><span class="theme-tone">${theme.tone}</span><span class="theme-pick">${active ? "in use" : "use theme"}</span></span>
+  </button>`;
+}
+
+function themesPageHTML() {
+  const theme = themeById(state.theme);
+  return `<div class="page settings-page">
+    <div class="page-head">
+      <div>
+        ${labelHTML("04", "Themes")}
+        <h1 class="page-title">Bind it in your colours.</h1>
+        <p class="page-sub">Every screen is painted from one palette — the library, inbox, graph, notes, settings and the sign-in page. Pick a binding and Shelf keeps it in this browser.</p>
+      </div>
+      <span class="badge">${icon("palette", 14)}${esc(theme.name)}</span>
+    </div>
+
+    <section class="block">
+      <div class="section-head">${labelHTML("01", "Colour themes")}<span class="section-meta">${THEMES.length} bindings · ${theme.tone.toLowerCase()}</span></div>
+      <div class="theme-grid">${THEMES.map(themeCardHTML).join("")}</div>
+      <p class="thin-note">Themes change colour only. Notes, shelves and keys are untouched, and the choice is stored on this browser — never written into your Markdown.</p>
+    </section>
   </div>`;
 }
 
@@ -1889,6 +2093,8 @@ function pageHTML() {
       return vaultHTML();
     case "settings":
       return settingsPageHTML();
+    case "themes":
+      return themesPageHTML();
     default:
       return homeHTML();
   }
@@ -1896,6 +2102,7 @@ function pageHTML() {
 
 function shellHTML() {
   return `${sidebarHTML()}
+  ${state.menuOpen ? '<div class="nav-backdrop" data-action="menu-close"></div>' : ""}
   <div class="main-wrap">
     ${progressHTML()}
     ${headerHTML()}
@@ -1940,9 +2147,11 @@ function render() {
     const main = document.querySelector(".main");
     if (main && !window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
       main.classList.add("view-enter");
-      window.setTimeout(() => main.classList.remove("view-enter"), 560);
+      window.setTimeout(() => main.classList.remove("view-enter"), 720);
+      if (state.view.kind === "home") animateStats();
     }
   }
+  syncHeaderShadow();
   const panelBody = document.querySelector(".panel-body");
   if (panelBody) panelBody.scrollTop = panelScroll;
   if (state.searchOpen) {
@@ -1950,6 +2159,7 @@ function render() {
     input?.focus();
     if (input) input.setSelectionRange(input.value.length, input.value.length);
   }
+  ensureModelLists();
 }
 
 function renderPanel() {
@@ -1972,6 +2182,32 @@ function beginAction(key, label) {
 
 function endAction(key) {
   if (actions.delete(key)) render();
+}
+
+function animateStats() {
+  if (reduceMotion.matches) return;
+  for (const el of document.querySelectorAll(".stat-num")) {
+    const target = Number.parseInt(el.textContent.trim(), 10);
+    if (!Number.isFinite(target) || target === 0) continue;
+    el.textContent = "0";
+    const started = performance.now();
+    const tick = (now) => {
+      const progress = Math.min(1, (now - started) / 620);
+      const eased = 1 - Math.pow(1 - progress, 3);
+      el.textContent = String(Math.round(target * eased));
+      if (progress < 1) requestAnimationFrame(tick);
+      else el.textContent = String(target);
+    };
+    requestAnimationFrame(tick);
+    // rAF pauses in a hidden or throttled tab; the number must still land.
+    window.setTimeout(() => {
+      el.textContent = String(target);
+    }, 700);
+  }
+}
+
+function syncHeaderShadow() {
+  document.querySelector(".header")?.classList.toggle("scrolled", window.scrollY > 4);
 }
 
 function showToast(message, tone = "ok") {
@@ -2171,6 +2407,7 @@ function openCapture() {
 
 function navigate(kind, id) {
   window.clearTimeout(captureTimers);
+  state.menuOpen = false;
   state.panel = null;
   state.searchOpen = false;
   state.shelfFilter = "All";
@@ -2400,6 +2637,7 @@ async function saveProviderKey(form) {
     });
     state.ai = data.ai ?? state.ai;
     state.settings.drafts = { ...(state.settings.drafts ?? {}), [provider]: "" };
+    delete state.modelLists[provider];
   } catch (error) {
     message = error.message;
     tone = "error";
@@ -2419,6 +2657,7 @@ async function clearProviderKey(provider) {
       body: JSON.stringify({ provider, clear: true }),
     });
     state.ai = data.ai ?? state.ai;
+    delete state.modelLists[provider];
     state.settings = { ...state.settings, note: `${providerLabel(provider)} key removed.` };
   } catch (error) {
     state.settings = { ...state.settings, error: error.message };
@@ -2553,6 +2792,14 @@ document.addEventListener("click", (event) => {
     case "nav":
       navigate(target.dataset.nav, target.dataset.id);
       return;
+    case "menu-toggle":
+      state.menuOpen = !state.menuOpen;
+      render();
+      return;
+    case "menu-close":
+      state.menuOpen = false;
+      render();
+      return;
     case "open-item":
       openItem(target.dataset.id);
       return;
@@ -2646,6 +2893,12 @@ document.addEventListener("click", (event) => {
     case "provider-clear":
       clearProviderKey(target.dataset.provider);
       return;
+    case "theme-set": {
+      const theme = themeById(target.dataset.theme);
+      if (theme.id === state.theme) return;
+      applyTheme(theme.id);
+      return;
+    }
     case "item-refresh":
       refreshItem(target.dataset.id);
       return;
@@ -2762,7 +3015,10 @@ document.addEventListener("keydown", (event) => {
     return;
   }
   if (event.key === "Escape") {
-    if (state.searchOpen) {
+    if (state.menuOpen) {
+      state.menuOpen = false;
+      render();
+    } else if (state.searchOpen) {
       state.searchOpen = false;
       render();
     } else if (state.panel) {
@@ -2773,5 +3029,7 @@ document.addEventListener("keydown", (event) => {
     }
   }
 });
+
+window.addEventListener("scroll", syncHeaderShadow, { passive: true });
 
 boot();

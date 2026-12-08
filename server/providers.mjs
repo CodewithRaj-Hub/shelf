@@ -14,10 +14,13 @@ export const PROVIDERS = [
     keysUrl: "https://openrouter.ai/keys",
     blurb:
       "One key for most models. The free tier shares a small quota, which is why so many free calls fail.",
+    // Fallback only: Settings shows OpenRouter's live list with a key. These are
+    // the free ids OpenRouter served last, kept current so a dead id is never the
+    // default when the list cannot be fetched.
     models: [
-      { id: "meta-llama/llama-3.3-70b-instruct:free", label: "Llama 3.3 70B · free" },
-      { id: "deepseek/deepseek-chat-v3-0324:free", label: "DeepSeek V3 · free" },
-      { id: "qwen/qwen-2.5-72b-instruct:free", label: "Qwen 2.5 72B · free" },
+      { id: "google/gemma-4-26b-a4b-it:free", label: "Gemma 4 26B · free" },
+      { id: "google/gemma-4-31b-it:free", label: "Gemma 4 31B · free" },
+      { id: "nvidia/nemotron-3.5-lightning:free", label: "Nemotron 3.5 Lightning · free" },
       { id: "openai/gpt-4o-mini", label: "GPT-4o mini · paid" },
       { id: "anthropic/claude-sonnet-4.5", label: "Claude Sonnet 4.5 · paid" },
     ],

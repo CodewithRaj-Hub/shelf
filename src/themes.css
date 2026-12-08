@@ -1,0 +1,365 @@
+/* ==========================================================================
+   Shelf colour themes.
+
+   Every theme paints the same token set, so switching one attribute on <html>
+   repaints the landing page, the shell, the graph, panels, settings and the
+   theme picker itself. Palettes are inspired by published design systems
+   (cream-and-coral, near-black-and-lavender, indigo night…), named for their
+   own colours.
+   ========================================================================== */
+
+:root {
+  /* Derived tones: recompute from whatever palette the current theme sets. */
+  --ink-hover: color-mix(in srgb, var(--ink) 86%, var(--paper));
+  --danger-bg: color-mix(in srgb, var(--danger) 12%, var(--paper));
+  --danger-ink: color-mix(in srgb, var(--danger) 74%, var(--ink));
+  --success-bg: color-mix(in srgb, var(--success) 12%, var(--paper));
+  --success-ink: color-mix(in srgb, var(--success) 74%, var(--ink));
+  --warning: color-mix(in srgb, var(--orange) 55%, var(--ink));
+  --field-focus: var(--surface);
+  --quote-glyph: color-mix(in srgb, var(--ink) 16%, var(--paper));
+  --on-accent: var(--paper);
+}
+
+/* ---------- 01 · First Edition (default: warm paper, cobalt) ---------- */
+
+:root[data-theme="paper"] {
+  --paper: #eee9df;
+  --paper-2: #ece6da;
+  --surface: #f8f5ee;
+  --surface-2: #e4ddd0;
+  --field: #faf7f1;
+  --ink: #2b2a27;
+  --ink-2: #4a463f;
+  --ink-3: #6b665c;
+  --ink-4: #9a958a;
+  --line-soft: rgba(43, 42, 39, 0.14);
+  --line-mid: rgba(43, 42, 39, 0.32);
+  --shadow: #3a3833;
+  --blue: #8196f5;
+  --coral: #fa9387;
+  --acid: #c9f07a;
+  --yellow: #fadd7c;
+  --lavender: #c9bcf5;
+  --pink: #faaccf;
+  --mint: #8be4b6;
+  --orange: #fab775;
+  --cyan: #7cdbe4;
+  --magenta: #e788f5;
+  --tan: #dcb996;
+  --rose: #fa89ba;
+  --accent: #3554f5;
+  --success: #12804a;
+  --danger: #d4291b;
+}
+
+/* ---------- 02 · Coral Parchment (cream canvas, terracotta) ---------- */
+
+:root[data-theme="coral"] {
+  --paper: #faf9f5;
+  --paper-2: #f5f0e8;
+  --surface: #f5f0e8;
+  --surface-2: #efe9de;
+  --field: #fdfcf8;
+  --ink: #141413;
+  --ink-2: #3d3d3a;
+  --ink-3: #6c6a64;
+  --ink-4: #8e8b82;
+  --line-soft: rgba(20, 20, 19, 0.13);
+  --line-mid: rgba(20, 20, 19, 0.3);
+  --shadow: #1a1917;
+  --blue: #5db8a6;
+  --coral: #cc785c;
+  --acid: #9cc47c;
+  --yellow: #e8a55a;
+  --lavender: #d9c3a5;
+  --pink: #e39b94;
+  --mint: #5db872;
+  --orange: #e8a55a;
+  --cyan: #7fc4b6;
+  --magenta: #b46a52;
+  --tan: #d8c6ab;
+  --rose: #cc785c;
+  --accent: #cc785c;
+  --success: #3f7d4e;
+  --danger: #a9483f;
+}
+
+/* ---------- 03 · Midnight Iris (near-black canvas, lavender-blue) ---------- */
+
+:root[data-theme="iris"] {
+  --paper: #010102;
+  --paper-2: #08090a;
+  --surface: #0f1011;
+  --surface-2: #141516;
+  --field: #141516;
+  --ink: #f7f8f8;
+  --ink-2: #d0d6e0;
+  --ink-3: #8a8f98;
+  --ink-4: #62666d;
+  --line-soft: rgba(247, 248, 248, 0.14);
+  --line-mid: rgba(247, 248, 248, 0.3);
+  --shadow: #23252a;
+  --blue: #5e6ad2;
+  --coral: #e5677f;
+  --acid: #9ad86b;
+  --yellow: #e8c266;
+  --lavender: #a6aaff;
+  --pink: #d97ac0;
+  --mint: #5db8a6;
+  --orange: #e8945a;
+  --cyan: #63c6d6;
+  --magenta: #c07ae0;
+  --tan: #b6a58f;
+  --rose: #e57fa0;
+  --accent: #828fff;
+  --success: #4cb782;
+  --danger: #e5484d;
+}
+
+/* ---------- 04 · Lavender Ledger (cool white, indigo, lilac bands) ---------- */
+
+:root[data-theme="ledger"] {
+  --paper: #fbfcfd;
+  --paper-2: #edecfb;
+  --surface: #ffffff;
+  --surface-2: #f1f0fc;
+  --field: #ffffff;
+  --ink: #28253b;
+  --ink-2: #4a4669;
+  --ink-3: #554e7b;
+  --ink-4: #8b8aa0;
+  --line-soft: rgba(40, 37, 59, 0.12);
+  --line-mid: rgba(40, 37, 59, 0.26);
+  --shadow: #c9c6dd;
+  --blue: #5266eb;
+  --coral: #e5739a;
+  --acid: #b7d86b;
+  --yellow: #f0c25a;
+  --lavender: #c9bcfa;
+  --pink: #f0a9cf;
+  --mint: #86dfc2;
+  --orange: #f0a878;
+  --cyan: #7cc9e8;
+  --magenta: #c78bf0;
+  --tan: #cbb8a0;
+  --rose: #ec86a8;
+  --accent: #5266eb;
+  --success: #2f8a63;
+  --danger: #c2453f;
+}
+
+/* ---------- 05 · Violet Nocturne (indigo night, pale violet) ---------- */
+
+:root[data-theme="nocturne"] {
+  --paper: #1b1938;
+  --paper-2: #171532;
+  --surface: #232045;
+  --surface-2: #2b2750;
+  --field: #241f47;
+  --ink: #f4f2ff;
+  --ink-2: #ded9f5;
+  --ink-3: #bcbac9;
+  --ink-4: #8b87a8;
+  --line-soft: rgba(244, 242, 255, 0.16);
+  --line-mid: rgba(244, 242, 255, 0.32);
+  --shadow: #0e0c1f;
+  --blue: #9cb4e8;
+  --coral: #f08a7a;
+  --acid: #c9f07a;
+  --yellow: #f5cf6a;
+  --lavender: #c9b4fa;
+  --pink: #f0a6d0;
+  --mint: #7fe3c0;
+  --orange: #f5b078;
+  --cyan: #7cdbe4;
+  --magenta: #e788f5;
+  --tan: #d9c2a8;
+  --rose: #f090b8;
+  --accent: #c9b4fa;
+  --success: #5fd39a;
+  --danger: #ff8a8a;
+}
+
+/* ---------- 06 · Fern & Foolscap (herbarium paper, deep green) ---------- */
+
+:root[data-theme="fern"] {
+  --paper: #f2f0e6;
+  --paper-2: #e8e5d6;
+  --surface: #faf8f0;
+  --surface-2: #e0dcc9;
+  --field: #fbf9f2;
+  --ink: #1f2a22;
+  --ink-2: #34473a;
+  --ink-3: #5d6b5c;
+  --ink-4: #8a9384;
+  --line-soft: rgba(31, 42, 34, 0.15);
+  --line-mid: rgba(31, 42, 34, 0.32);
+  --shadow: #22301f;
+  --blue: #3f7f9b;
+  --coral: #c4614a;
+  --acid: #a8cf6a;
+  --yellow: #e8c56a;
+  --lavender: #b9c6a2;
+  --pink: #dba0b0;
+  --mint: #7fcfa8;
+  --orange: #d99a5c;
+  --cyan: #77c4c0;
+  --magenta: #a97fb0;
+  --tan: #c9b391;
+  --rose: #cf7f96;
+  --accent: #2f6b4f;
+  --success: #2c6b46;
+  --danger: #a83a2c;
+}
+
+/* ---------- 07 · Scarlet Asphalt (charcoal, racing red) ---------- */
+
+:root[data-theme="scarlet"] {
+  --paper: #121212;
+  --paper-2: #0b0b0b;
+  --surface: #1d1d1f;
+  --surface-2: #262629;
+  --field: #1a1a1c;
+  --ink: #f5f3ef;
+  --ink-2: #d3d1cc;
+  --ink-3: #97948d;
+  --ink-4: #6f6c66;
+  --line-soft: rgba(245, 243, 239, 0.15);
+  --line-mid: rgba(245, 243, 239, 0.32);
+  --shadow: #000000;
+  --blue: #6aa7e8;
+  --coral: #ff6b5a;
+  --acid: #c9f07a;
+  --yellow: #ffc93c;
+  --lavender: #b9b3c9;
+  --pink: #ff9ab5;
+  --mint: #6fd6a8;
+  --orange: #ff9a4d;
+  --cyan: #6fd3e0;
+  --magenta: #e07ad6;
+  --tan: #c9a27c;
+  --rose: #ff7f9c;
+  --accent: #e03131;
+  --success: #3fa66a;
+  --danger: #ff5252;
+}
+
+/* ---------- 08 · Confetti Press (shelf cream, violet, coral) ---------- */
+
+:root[data-theme="confetti"] {
+  --paper: #fdf3dd;
+  --paper-2: #f8e9c6;
+  --surface: #fffaf0;
+  --surface-2: #f7e6c4;
+  --field: #fffcf5;
+  --ink: #23202a;
+  --ink-2: #3d3748;
+  --ink-3: #6b6478;
+  --ink-4: #9a92a8;
+  --line-soft: rgba(35, 32, 42, 0.14);
+  --line-mid: rgba(35, 32, 42, 0.32);
+  --shadow: #2c2836;
+  --blue: #3cbcfc;
+  --coral: #fc6c7c;
+  --acid: #c9f07a;
+  --yellow: #fcc434;
+  --lavender: #c9bcf5;
+  --pink: #faaccf;
+  --mint: #8ce4bc;
+  --orange: #fab775;
+  --cyan: #7cdbe4;
+  --magenta: #e788f5;
+  --tan: #dcb996;
+  --rose: #fa89ba;
+  --accent: #6f52e0;
+  --success: #12804a;
+  --danger: #d4291b;
+}
+
+/* ---------- theme picker ---------- */
+
+.theme-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(224px, 1fr));
+  gap: 12px;
+}
+
+.theme-card {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 11px;
+  text-align: left;
+  background: var(--field);
+  border: 2px solid var(--ink);
+  border-radius: var(--r-lg);
+  box-shadow: var(--sh-sm);
+  transition: transform 0.16s ease, box-shadow 0.16s ease;
+}
+
+.theme-card:hover {
+  transform: translate(-1px, -1px);
+  box-shadow: var(--sh);
+}
+
+.theme-card.on {
+  outline: 3px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.theme-swatches {
+  display: flex;
+  height: 46px;
+  border: 1.6px solid var(--ink);
+  border-radius: 6px;
+  overflow: hidden;
+}
+
+.theme-swatches i {
+  flex: 1;
+}
+
+.theme-name {
+  font-size: 13.5px;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+}
+
+.theme-blurb {
+  font-size: 11.5px;
+  line-height: 1.45;
+  color: var(--ink-3);
+}
+
+.theme-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-top: auto;
+  padding-top: 7px;
+  border-top: 1.4px dashed var(--line-mid);
+}
+
+.theme-tone {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--ink-4);
+}
+
+.theme-pick {
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  color: var(--ink-3);
+}
+
+.theme-card.on .theme-pick {
+  color: var(--accent);
+}
+
+.theme-card.on .theme-pick::before {
+  content: "● ";
+}

@@ -293,4 +293,74 @@ export async function deleteFile(session, fileId) {
   await callDrive(session, `/files/${encodeURIComponent(fileId)}`, { method: "DELETE" });
 }
 
+// The hidden application data folder (drive.appdata). Nothing here shows up in
+// the Drive UI, other apps cannot read it, and it is deleted when the user
+// removes Shelf from their account. The encrypted key backup lives here.
+export const APP_DATA = "appDataFolder";
+
+export async function findAppData(session, name) {
+  const params = new URLSearchParams({
+    q: `name = '${escapeQuery(name)}' and trashed = false`,
+    fields: "files(id,name,modifiedTime)",
+    spaces: "appDataFolder",
+  });
+  const response = await callDrive(session, `/files?${params}`);
+  return ((await response.json()).files ?? [])[0] ?? null;
+}
+
+export async function readAppData(session, name) {
+  const file = await findAppData(session, name);
+  if (!file) return "";
+  return downloadText(session, file.id);
+}
+
+export async function writeAppData(session, name, content) {
+  const file = await findAppData(session, name);
+  if (file) {
+    await callDrive(
+      session,
+      `${DRIVE_UPLOAD}/files/${encodeURIComponent(file.id)}?uploadType=media&fields=id,name`,
+      {
+        method: "PATCH",
+        headers: { "content-type": "application/octet-stream" },
+        body: content,
+      }
+    );
+    return file.id;
+  }
+  const boundary = `shelf-${randomBytes(8).toString("hex")}`;
+  const metadata = JSON.stringify({
+    name,
+    mimeType: "application/octet-stream",
+    parents: [APP_DATA],
+  });
+  const body = [
+    `--${boundary}`,
+    "Content-Type: application/json; charset=UTF-8",
+    "",
+    metadata,
+    `--${boundary}`,
+    "Content-Type: application/octet-stream",
+    "",
+    content,
+    `--${boundary}--`,
+    "",
+  ].join("\r\n");
+  const response = await callDrive(
+    session,
+    `${DRIVE_UPLOAD}/files?uploadType=multipart&fields=id,name,parents`,
+    {
+      method: "POST",
+      headers: { "content-type": `multipart/related; boundary=${boundary}` },
+      body,
+    }
+  );
+  return (await response.json()).id;
+}
+
+export async function deleteAppData(session, name) {
+  const file = await findAppData(session, name);
+  if (file) await deleteFile(session, file.id);
+}
+
 export { FOLDER_MIME };

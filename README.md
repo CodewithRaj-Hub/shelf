@@ -113,6 +113,12 @@ npm start
 # or: npm run dev
 ```
 
+On Windows, **`start.bat`** does the checks first: Node 18+, the project files, `.env`,
+and whether the port is free. If Shelf is already running there it just opens it; if
+another program holds the port it offers to stop it or pick a new one. Otherwise it
+starts the server and opens the browser once the server answers.
+`start.bat --check` runs the checks only, `start.bat 5200` uses another port.
+
 You should see a line like `Shelf listening on http://localhost:5180`.
 
 Open **http://localhost:5180** — use `localhost`, not `127.0.0.1`, because the session
@@ -136,6 +142,10 @@ normalises older notes to typed frontmatter.
 `type: Review` note under `Wrapups/`.
 8. **Vault** lists the real files, **Graph** shows the concept graph, **Search**
 filters across titles, summaries, concepts and notes.
+9. **Themes** (under Setup) rebinds the whole app in one of eight colour
+palettes — cream-and-coral, midnight iris, lavender ledger, violet nocturne,
+fern, scarlet asphalt, confetti press, or the original First Edition. The
+choice is stored in this browser and repaints every screen.
 
 ## 5. Where the files live
 
@@ -224,13 +234,22 @@ Runs the Markdown/OKF, knowledge-layer, wrapup, retrieval and URL-safety tests w
 ## 9. Files
 
 ```
-index.html            app shell, title, favicon
-logo.svg              Shelf mark, also the favicon
+index.html            app shell, title, icon links
+logo.svg              Shelf mark, vector cut of the app icon
+favicon.ico           tab icon, 16/32/48/192
+icon-192.png          app icon (manifest, Android)
+icon-512.png          app icon (manifest, splash)
+icon-maskable-512.png app icon with maskable safe area
+apple-touch-icon.png  iOS home screen icon
+manifest.webmanifest  web app manifest (name, colours, icons)
+start.bat             Windows launcher: preflight checks, port watch, opens the browser
 api/index.js          Vercel entry point (same handler)
 vercel.json           Vercel routing + bundled static files
 src/app.js            UI and API wiring
-src/styles.css        theme
+src/styles.css        base tokens, layout, components
 src/theme.css         landing, settings, progress and motion
+src/themes.css        the eight colour themes + theme picker
+src/motion.css        view transitions, entrance staggers, hover/press motion
 server.mjs            HTTP server, routes, static allowlist
 server/env.mjs        .env loader and config
 server/session.mjs    cookie sessions
@@ -242,6 +261,7 @@ server/ai.mjs         URL fetch, extraction, provider-agnostic model calls
 server/providers.mjs  provider registry (OpenRouter, OpenAI, Anthropic, xAI)
 server/keyring.mjs    BYOK keys: .data/keys.json, or the sealed cookie on Vercel
 server/legal.mjs      privacy policy and terms pages (/privacy, /terms)
+server/keyvault.mjs   encrypted key backup in the Drive app data folder
 server/ai-settings.mjs active provider/model per session
 server/sync.mjs       local folder -> Google Drive copy
 server/markdown.mjs   OKF note build + parse

@@ -10,6 +10,7 @@ import {
   parseCookies,
   persistSessions,
   sessionCookie,
+  statelessSessions,
 } from "./server/session.mjs";
 import { completeAuthorization, createAuthorization } from "./server/google.mjs";
 import * as driveVault from "./server/vault.mjs";
@@ -27,6 +28,8 @@ import { syncLocalToDrive } from "./server/sync.mjs";
 import { loadActivity, recordOpen } from "./server/activity.mjs";
 import { buildKnowledge } from "./server/knowledge.mjs";
 import { privacyHTML, termsHTML } from "./server/legal.mjs";
+import { readKeyVault, writeKeyVault } from "./server/keyvault.mjs";
+import { forgetModels, listModels } from "./server/model-list.mjs";
 import { askLibrary } from "./server/chat.mjs";
 import { buildWrapup, writeBrief } from "./server/wrapup.mjs";
 import { buildBundle, buildWrapupMarkdown } from "./server/okf.mjs";
@@ -64,6 +67,7 @@ const types = {
   ".svg": "image/svg+xml",
   ".png": "image/png",
   ".ico": "image/x-icon",
+  ".webmanifest": "application/manifest+json",
 };
 
 function sendJson(response, status, payload, headers = {}) {
@@ -188,11 +192,18 @@ async function handleApi(request, response, url) {
     const cookies = parseCookies(request.headers.cookie ?? "");
     const previous = getSession(cookies.shelf_session ?? "");
     const pendingRoot = previous?.syncPending ?? "";
+    // Keys pasted before signing in ride in the sealed session on a serverless
+    // deploy, and the encrypted copy in Drive brings them back on a new browser.
+    // The browser's own copy wins because it is the most recent.
+    const vaulted = await readKeyVault(profile);
+    const keys = { ...vaulted, ...(previous?.keys ?? {}) };
     const sessionId = createSession({
       ...profile,
       mode: "google",
       provider: previous?.provider,
       models: previous?.models,
+      keys: Object.keys(keys).length ? keys : undefined,
+      keyBackup: Object.keys(vaulted).length > 0,
       syncPending: pendingRoot,
     });
     return redirect(response, pendingRoot ? "/?synced=1" : "/", {
@@ -236,12 +247,16 @@ async function handleApi(request, response, url) {
     }
 
     const cookies = parseCookies(request.headers.cookie ?? "");
+    const previous = getSession(cookies.shelf_session ?? "");
     destroySession(cookies.shelf_session ?? "");
 
     const profile = {
       mode: "local",
       user: { name: "Local reader", email: "", picture: "" },
       local: { root: localRoot },
+      provider: previous?.provider,
+      models: previous?.models,
+      keys: previous?.keys,
       createdAt: Date.now(),
       model: "",
     };
@@ -332,6 +347,20 @@ async function handleApi(request, response, url) {
     return sendJson(response, 200, { ai: aiState(session) });
   }
 
+  // The live model list for one provider, so the settings dropdown offers what
+  // the provider actually serves today. Falls back to the suggested ids.
+  if (pathname === "/api/providers/models" && request.method === "GET") {
+    const { session } = requireSession(request);
+    const provider = providerById(String(url.searchParams.get("provider") ?? ""));
+    if (!provider) {
+      const error = new Error("Unknown provider.");
+      error.status = 400;
+      throw error;
+    }
+    const result = await listModels(provider.id, session);
+    return sendJson(response, 200, { provider: provider.id, ...result });
+  }
+
   if (pathname === "/api/providers/key" && request.method === "POST") {
     assertSameOrigin(request);
     const { id, session } = requireSession(request);
@@ -344,6 +373,13 @@ async function handleApi(request, response, url) {
     }
     if (body.clear) removeKey(provider.id, session);
     else saveKey(provider.id, body.key, session);
+    // On a serverless deploy the pasted keys only live in this browser's sealed
+    // session, so mirror them into the hidden Drive app data folder, encrypted.
+    // A local install keeps them in .data/keys.json and skips this. A failed
+    // backup never fails the save: the key already works from the cookie.
+    if (statelessSessions) session.keyBackup = await writeKeyVault(session, session.keys ?? {});
+    // A new or removed key can open up (or close) part of the model list.
+    forgetModels(provider.id);
     return sendJson(
       response,
       200,
@@ -646,7 +682,7 @@ async function handleApi(request, response, url) {
 }
 
 const staticAllowlist =
-  /^\/(src\/[\w.-]+|index\.html|logo\.svg|favicon\.svg|favicon\.ico|manifest\.webmanifest)$/;
+  /^\/(src\/[\w.-]+|index\.html|logo\.svg|favicon\.svg|favicon\.ico|manifest\.webmanifest|icon-192\.png|icon-512\.png|icon-maskable-512\.png|apple-touch-icon\.png)$/;
 
 async function serveStatic(request, response, pathname) {
   if (pathname === "/") {

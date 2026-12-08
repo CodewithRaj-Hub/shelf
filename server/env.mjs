@@ -33,7 +33,10 @@ export const config = {
     base: process.env.OPENROUTER_BASE ?? "https://openrouter.ai/api/v1",
     model: process.env.OPENROUTER_MODEL ?? "",
   },
-  scopes: "openid email profile https://www.googleapis.com/auth/drive.file",
+  // drive.appdata is the hidden per-app folder used to keep the encrypted key
+  // backup; it is non-sensitive, so it adds a consent line but no Google review.
+  scopes:
+    "openid email profile https://www.googleapis.com/auth/drive.file https://www.googleapis.com/auth/drive.appdata",
   driveScope: "https://www.googleapis.com/auth/drive.file",
 };
 

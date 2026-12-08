@@ -12,7 +12,7 @@ const STYLES = `
     --ink: #2b2a27;
     --ink-2: #4a463f;
     --ink-3: #6b665c;
-    --line: rgba(43, 42, 39, 0.32);
+    --line: var(--line-mid, rgba(43, 42, 39, 0.32));
     --yellow: #fadd7c;
     --mono: "JetBrains Mono", ui-monospace, "SF Mono", Menlo, Consolas, monospace;
   }
@@ -21,7 +21,7 @@ const STYLES = `
     margin: 0;
     padding: 28px 20px 64px;
     background-color: var(--paper);
-    background-image: radial-gradient(rgba(43, 42, 39, 0.09) 1px, transparent 1px);
+    background-image: radial-gradient(color-mix(in srgb, var(--ink) 9%, transparent) 1px, transparent 1px);
     background-size: 26px 26px;
     color: var(--ink);
     font-family: "Inter", "Helvetica Neue", Arial, system-ui, sans-serif;
@@ -55,7 +55,7 @@ const STYLES = `
     text-transform: uppercase;
   }
   a { color: var(--ink); text-decoration: underline; text-underline-offset: 3px; }
-  a:hover { color: #3554f5; }
+  a:hover { color: var(--accent, #3554f5); }
   h1 {
     margin: 0 0 6px;
     font-size: clamp(28px, 4.4vw, 42px);
@@ -137,7 +137,15 @@ function shell(title, body) {
 <meta name="viewport" content="width=device-width, initial-scale=1" />
 <meta name="robots" content="index" />
 <title>${title} · Shelf</title>
+<script>
+  // Follow the theme picked in the app (kept in this browser).
+  try {
+    var savedTheme = localStorage.getItem("shelf.theme");
+    if (savedTheme) document.documentElement.dataset.theme = savedTheme;
+  } catch (error) {}
+</script>
 <style>${STYLES}</style>
+<link rel="stylesheet" href="/src/themes.css" />
 </head>
 <body>
 <div class="doc">
@@ -169,7 +177,7 @@ export function privacyHTML() {
 <ul>
   <li><strong>Your notes.</strong> Plain Markdown files, either in a folder you pick on your own computer or in a <code>BookShelf</code> folder in your Google Drive. Each note holds the link you saved, a summary, key points, tags and links to related notes.</li>
   <li><strong>Your Google account basics.</strong> When you sign in with Google, Shelf receives your name, email address and profile picture URL, and keeps them in an encrypted session cookie so the app can greet you and show your shelf.</li>
-  <li><strong>Your model key.</strong> A key you paste in Settings is kept in <code>.data/keys.json</code> on a self-hosted install, or sealed inside the encrypted session cookie on a hosted deployment. It is used only to call the model provider you selected.</li>
+  <li><strong>Your model key.</strong> A key you paste in Settings is kept in <code>.data/keys.json</code> on a self-hosted install, or sealed inside the encrypted session cookie on a hosted deployment. On a hosted deployment an encrypted copy is also kept in Shelf's hidden app data folder in your Google Drive (the <code>drive.appdata</code> scope), so a new browser can restore it after you sign in. It is used only to call the model provider you selected.</li>
   <li><strong>A local reopen log.</strong> On a self-hosted install, <code>.data/activity.json</code> counts which notes you reopen so the review screen can suggest forgotten ones. It contains note titles and timestamps, nothing else.</li>
 </ul>
 
@@ -184,7 +192,7 @@ export function privacyHTML() {
   <li><strong>Questions.</strong> When you ask the shelf a question, the handful of note excerpts needed to answer it are sent to the same provider.</li>
   <li><strong>Drive.</strong> If you use Drive mode, notes are written to your Google Drive through Google's API.</li>
 </ul>
-<p>Nothing else is transmitted. This deployment has no analytics, no advertising, no trackers and no third-party scripts.</p>
+<p>Nothing else is transmitted. This deployment has no analytics, no advertising, no trackers and no third-party scripts. The key backup in your Drive app data folder is encrypted on the server before it is written, is not visible in the Drive interface, cannot be read by other apps, and is deleted when you remove Shelf's access.</p>
 
 <div class="card">
   <p><strong>What Shelf never does.</strong> It does not sell or share your data, does not run ads, does not read your other Drive files, does not keep a copy of your notes on the operator's servers, and does not use your notes to train anything.</p>

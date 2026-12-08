@@ -1,0 +1,398 @@
+/* ==========================================================================
+   Shelf motion.
+
+   Loaded last so it can tune the animation already in styles.css/theme.css.
+   Rules of the house:
+   - transform + opacity only (no layout animation)
+   - short: 120–420ms, one easing family
+   - entrances are scoped to a view change, so a re-render never replays them
+   - prefers-reduced-motion (in theme.css) turns all of this off
+   ========================================================================== */
+
+:root {
+  --ease-out: cubic-bezier(0.22, 0.8, 0.28, 1);
+  --ease-spring: cubic-bezier(0.34, 1.35, 0.5, 1);
+  --dur-fast: 140ms;
+  --dur: 220ms;
+  --dur-slow: 420ms;
+}
+
+/* ---------- page change ---------- */
+
+.main.view-enter .page > * {
+  animation: pageIn var(--dur-slow) var(--ease-out) both;
+}
+
+.main.view-enter .page > *:nth-child(2) {
+  animation-delay: 45ms;
+}
+.main.view-enter .page > *:nth-child(3) {
+  animation-delay: 90ms;
+}
+.main.view-enter .page > *:nth-child(4) {
+  animation-delay: 135ms;
+}
+.main.view-enter .page > *:nth-child(5) {
+  animation-delay: 180ms;
+}
+.main.view-enter .page > *:nth-child(n + 6) {
+  animation-delay: 215ms;
+}
+
+@keyframes pageIn {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* grids and lists that arrive with a view get a small cascade */
+
+.main.view-enter .shelf-grid > *,
+.main.view-enter .note-grid > *,
+.main.view-enter .provider-grid > *,
+.main.view-enter .theme-grid > *,
+.main.view-enter .stats > *,
+.main.view-enter .concept-grid > * {
+  animation: cardIn var(--dur-slow) var(--ease-out) both;
+}
+
+.main.view-enter .shelf-grid > *:nth-child(2),
+.main.view-enter .note-grid > *:nth-child(2),
+.main.view-enter .provider-grid > *:nth-child(2),
+.main.view-enter .theme-grid > *:nth-child(2),
+.main.view-enter .stats > *:nth-child(2),
+.main.view-enter .concept-grid > *:nth-child(2) {
+  animation-delay: 55ms;
+}
+
+.main.view-enter .shelf-grid > *:nth-child(3),
+.main.view-enter .note-grid > *:nth-child(3),
+.main.view-enter .provider-grid > *:nth-child(3),
+.main.view-enter .theme-grid > *:nth-child(3),
+.main.view-enter .stats > *:nth-child(3),
+.main.view-enter .concept-grid > *:nth-child(3) {
+  animation-delay: 110ms;
+}
+
+.main.view-enter .shelf-grid > *:nth-child(4),
+.main.view-enter .note-grid > *:nth-child(4),
+.main.view-enter .provider-grid > *:nth-child(4),
+.main.view-enter .theme-grid > *:nth-child(4),
+.main.view-enter .stats > *:nth-child(4),
+.main.view-enter .concept-grid > *:nth-child(4) {
+  animation-delay: 165ms;
+}
+
+.main.view-enter .shelf-grid > *:nth-child(n + 5),
+.main.view-enter .note-grid > *:nth-child(n + 5),
+.main.view-enter .theme-grid > *:nth-child(n + 5),
+.main.view-enter .concept-grid > *:nth-child(n + 5) {
+  animation-delay: 205ms;
+}
+
+@keyframes cardIn {
+  from {
+    opacity: 0;
+    transform: translateY(10px) scale(0.985);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* ---------- controls ---------- */
+
+.btn,
+.chip,
+.icon-btn,
+.link-btn,
+.nav-item,
+.search-trigger,
+.ai-pill,
+.tree-file,
+.theme-card,
+.provider-card,
+.shelf-card,
+.note-card,
+.concept-card,
+.quote-next,
+.stat-btn,
+.review-teaser {
+  transition-property: transform, box-shadow, background-color, border-color, color, opacity;
+  transition-duration: var(--dur-fast);
+  transition-timing-function: var(--ease-out);
+}
+
+.btn:active,
+.chip:active,
+.icon-btn:active,
+.quote-next:active,
+.tree-file:active {
+  transform: translateY(1px) scale(0.98);
+}
+
+.chip:hover {
+  transform: translateY(-1px);
+}
+
+/* ---------- sidebar ---------- */
+
+.nav-item {
+  position: relative;
+}
+
+.nav-item::before {
+  content: "";
+  position: absolute;
+  left: 2px;
+  top: 50%;
+  width: 3px;
+  height: 0;
+  border-radius: 2px;
+  background: var(--accent);
+  transform: translateY(-50%);
+  transition: height var(--dur) var(--ease-out), opacity var(--dur) var(--ease-out);
+  opacity: 0;
+}
+
+.nav-item.on::before {
+  height: 58%;
+  opacity: 1;
+}
+
+.nav-item:hover {
+  transform: translateX(2px);
+}
+
+.nav-item:active {
+  transform: translateX(2px) scale(0.99);
+}
+
+.sidebar.open .nav-item {
+  animation: drawerItem 0.3s var(--ease-out) both;
+}
+
+.sidebar.open .nav-item:nth-child(2) {
+  animation-delay: 20ms;
+}
+.sidebar.open .nav-item:nth-child(3) {
+  animation-delay: 35ms;
+}
+.sidebar.open .nav-item:nth-child(4) {
+  animation-delay: 50ms;
+}
+.sidebar.open .nav-item:nth-child(5) {
+  animation-delay: 65ms;
+}
+.sidebar.open .nav-item:nth-child(6) {
+  animation-delay: 80ms;
+}
+.sidebar.open .nav-item:nth-child(7) {
+  animation-delay: 95ms;
+}
+.sidebar.open .nav-item:nth-child(n + 8) {
+  animation-delay: 110ms;
+}
+
+@keyframes drawerItem {
+  from {
+    opacity: 0;
+    transform: translateX(-10px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* ---------- cards ---------- */
+
+.shelf-card:hover,
+.note-card:hover,
+.theme-card:hover,
+.concept-card:hover,
+.provider-card:hover {
+  transform: translate(-2px, -2px);
+}
+
+.shelf-card:active,
+.note-card:active,
+.theme-card:active,
+.concept-card:active {
+  transform: translate(0, 0) scale(0.995);
+}
+
+/* the shelf spine and item monograms get a touch of life on hover */
+
+.shelf-card:hover .spine,
+.item-row:hover .monogram {
+  transform: scaleY(1.04);
+}
+
+.spine,
+.monogram {
+  transition: transform var(--dur) var(--ease-out);
+}
+
+/* ---------- header ---------- */
+
+.header {
+  transition: box-shadow var(--dur) var(--ease-out), background-color var(--dur) var(--ease-out);
+}
+
+.header.scrolled {
+  box-shadow: 0 10px 24px -20px var(--shadow);
+}
+
+/* ---------- panels, overlays, toasts ---------- */
+
+.panel {
+  animation: panelIn 0.3s var(--ease-out) both;
+}
+
+@keyframes panelIn {
+  from {
+    opacity: 0;
+    transform: translateX(26px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.overlay {
+  animation: fade var(--dur-fast) ease both;
+  backdrop-filter: blur(2px);
+}
+
+.search-dialog {
+  animation: dialogIn 0.26s var(--ease-spring) both;
+}
+
+@keyframes dialogIn {
+  from {
+    opacity: 0;
+    transform: translateY(-8px) scale(0.985);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.toast {
+  animation: toastIn 0.26s var(--ease-spring) both;
+}
+
+@keyframes toastIn {
+  from {
+    opacity: 0;
+    transform: translateY(14px) scale(0.97);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* ---------- graph ---------- */
+
+.gnode {
+  animation: nodeIn 0.42s var(--ease-out) both;
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+.gnode:nth-child(3n + 2) {
+  animation-delay: 60ms;
+}
+
+.gnode:nth-child(3n) {
+  animation-delay: 120ms;
+}
+
+@keyframes nodeIn {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+.gnode circle,
+.gnode rect {
+  transition: transform var(--dur-fast) var(--ease-spring);
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+.gnode:hover circle,
+.gnode:hover rect {
+  transform: scale(1.12);
+}
+
+.graph-edge {
+  animation: edgeIn 0.5s ease both;
+}
+
+@keyframes edgeIn {
+  from {
+    stroke-opacity: 0;
+  }
+  to {
+    stroke-opacity: 0.16;
+  }
+}
+
+/* ---------- theme switch ---------- */
+
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation-duration: 0.28s;
+  animation-timing-function: var(--ease-out);
+}
+
+/* ---------- mobile sheets ---------- */
+
+@media (max-width: 780px) {
+  .panel {
+    animation-name: sheetIn;
+  }
+
+  .overlay {
+    backdrop-filter: none;
+  }
+
+  .nav-backdrop {
+    animation: fade var(--dur-fast) ease both;
+  }
+}
+
+@keyframes sheetIn {
+  from {
+    opacity: 0;
+    transform: translateY(22px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* ---------- loading ---------- */
+
+.spinner {
+  animation: spin 0.65s linear infinite;
+}
+
+.progress-rail span {
+  transition: width var(--dur-slow) var(--ease-out);
+}

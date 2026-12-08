@@ -35,7 +35,12 @@ const secret = () =>
   process.env.GOOGLE_CLIENT_SECRET ||
   "shelf-local-development-secret";
 
-const secretKey = () => createHash("sha256").update(`shelf-session:${secret()}`).digest();
+// One derivation helper for everything sealed with the server secret, so the
+// session cookie and the Drive key backup cannot drift apart.
+export const sealingKey = (label = "shelf-session") =>
+  createHash("sha256").update(`${label}:${secret()}`).digest();
+
+const secretKey = () => sealingKey("shelf-session");
 
 export function sealSession(data) {
   const iv = randomBytes(12);

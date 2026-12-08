@@ -466,7 +466,7 @@ kbd {
 }
 
 .btn.primary:hover {
-  background: #1c1b19;
+  background: var(--ink-hover, #1c1b19);
 }
 
 .btn.ghost {
@@ -1998,8 +1998,8 @@ kbd {
   padding: 9px 11px;
   border: 1.6px solid var(--danger);
   border-radius: 5px;
-  background: #fbece9;
-  color: #8f1f14;
+  background: var(--danger-bg, #fbece9);
+  color: var(--danger-ink, #8f1f14);
   font-size: 12px;
   line-height: 1.5;
 }
@@ -2177,8 +2177,8 @@ kbd {
   padding: 12px;
   border: 1.6px solid var(--danger);
   border-radius: 6px;
-  background: #fbece9;
-  color: #7f2318;
+  background: var(--danger-bg, #fbece9);
+  color: var(--danger-ink, #7f2318);
   font-size: 12px;
   line-height: 1.5;
 }

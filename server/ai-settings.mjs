@@ -63,6 +63,9 @@ export function aiState(session) {
       hint: status.hint,
       active: provider.id === activeProviderId,
       model: session?.models?.[provider.id] ?? "",
+      // A server-wide OpenRouter key may only use :free models, so the settings
+      // screen must not offer the paid ones as if they were selectable.
+      freeOnly: provider.id === "openrouter" && status.source === "env",
     };
   });
   const current = providers.find((provider) => provider.id === activeProviderId);
@@ -72,6 +75,10 @@ export function aiState(session) {
     label: current?.label ?? "",
     ready: Boolean(current?.configured),
     freeOnly: active.provider === "openrouter" && current?.source === "env",
+    // true when the encrypted copy in the Drive app data folder is in step with
+    // this browser's keys; null when the question does not apply (local install,
+    // server-held keys, not signed in).
+    backup: session?.keyBackup ?? null,
     providers,
   };
 }

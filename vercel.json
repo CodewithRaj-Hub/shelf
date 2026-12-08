@@ -5,7 +5,17 @@
       "src": "api/index.js",
       "use": "@vercel/node",
       "config": {
-        "includeFiles": ["index.html", "logo.svg", "src/**"]
+        "includeFiles": [
+        "index.html",
+        "logo.svg",
+        "favicon.ico",
+        "icon-192.png",
+        "icon-512.png",
+        "icon-maskable-512.png",
+        "apple-touch-icon.png",
+        "manifest.webmanifest",
+        "src/**"
+      ]
       }
     }
   ],
