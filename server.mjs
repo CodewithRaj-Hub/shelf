@@ -682,7 +682,7 @@ async function handleApi(request, response, url) {
 }
 
 const staticAllowlist =
-  /^\/(src\/[\w.-]+|index\.html|logo\.svg|favicon\.svg|favicon\.ico|manifest\.webmanifest|icon-192\.png|icon-512\.png|icon-maskable-512\.png|apple-touch-icon\.png)$/;
+  /^\/(src\/[\w.-]+|index\.html|google[A-Za-z0-9_-]*\.html|logo\.svg|favicon\.svg|favicon\.ico|manifest\.webmanifest|icon-192\.png|icon-512\.png|icon-maskable-512\.png|apple-touch-icon\.png)$/;
 
 async function serveStatic(request, response, pathname) {
   if (pathname === "/") {
