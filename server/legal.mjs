@@ -2,7 +2,7 @@
 // without a home page, a privacy policy and (recommended) terms, so these are
 // served as plain HTML by the same handler that runs locally and on Vercel.
 
-const CONTACT = "Karuppaiya.Rajkumar@in.bosch.com";
+const CONTACT = "raj.karup93@gmail.com";
 const UPDATED = "7 December 2026";
 
 const STYLES = `
