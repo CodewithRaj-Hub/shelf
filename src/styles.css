@@ -26,12 +26,23 @@
   --accent: #3554f5;
   --success: #12804a;
   --danger: #d4291b;
-  --r: 6px;
-  --r-lg: 10px;
-  --sh-sm: 2px 2px 0 var(--shadow);
-  --sh: 4px 4px 0 var(--shadow);
-  --sh-lg: 6px 6px 0 var(--shadow);
-  --sh-xl: 8px 8px 0 var(--shadow);
+  --r-sm: 6px;
+  --r: 10px;
+  --r-lg: 14px;
+  --r-xl: 18px;
+  --r-pill: 999px;
+  --hairline: color-mix(in srgb, var(--ink) 11%, transparent);
+  --hairline-strong: color-mix(in srgb, var(--ink) 22%, transparent);
+  --accent-soft: color-mix(in srgb, var(--accent) 11%, var(--paper));
+  --ring: 0 0 0 3px color-mix(in srgb, var(--accent) 20%, transparent);
+  --sh-sm: 0 1px 2px color-mix(in srgb, var(--shadow) 10%, transparent);
+  --sh: 0 1px 2px color-mix(in srgb, var(--shadow) 8%, transparent),
+    0 10px 24px -18px color-mix(in srgb, var(--shadow) 55%, transparent);
+  --sh-lg: 0 2px 4px color-mix(in srgb, var(--shadow) 8%, transparent),
+    0 18px 40px -20px color-mix(in srgb, var(--shadow) 60%, transparent);
+  --sh-xl: 0 4px 8px color-mix(in srgb, var(--shadow) 10%, transparent),
+    0 32px 64px -24px color-mix(in srgb, var(--shadow) 65%, transparent);
+  --ease: cubic-bezier(0.2, 0.7, 0.2, 1);
   --font-sans: "Inter", "Helvetica Neue", Arial, system-ui, sans-serif;
   --font-mono: "JetBrains Mono", ui-monospace, "SF Mono", Menlo, Consolas, monospace;
 }

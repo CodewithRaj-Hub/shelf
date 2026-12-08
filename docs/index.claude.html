@@ -1,0 +1,733 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Shelf — bookmarks die, notes compound</title>
+    <meta
+      name="description"
+      content="How Shelf turns a saved link into a typed Markdown note: a walkthrough of the design decisions, the core concepts, and a plain-language OKF primer you can borrow."
+    />
+    <meta name="theme-color" content="#201f1c" />
+    <link rel="icon" type="image/svg+xml" href="logo.svg" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500;600&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500;600&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="claude.css" />
+  </head>
+  <body>
+    <div class="progress" id="progress"></div>
+
+    <header class="topbar">
+      <a class="brand" href="#top">
+        <img src="logo.svg" alt="" width="26" height="26" />
+        <span>Shelf</span>
+        <span class="brand-sub">field guide</span>
+      </a>
+      <nav class="nav" aria-label="Sections">
+        <a href="#problem">The problem</a>
+        <a href="#how">How it works</a>
+        <a href="#okf">OKF</a>
+        <a href="#concepts">Concepts</a>
+        <a href="#takeaways">Takeaways</a>
+        <a href="#run">Run it</a>
+      </nav>
+    </header>
+
+    <main id="top">
+      <!-- ─────────────────────────── hero ─────────────────────────── -->
+      <section class="hero">
+        <div class="hero-copy">
+          <p class="eyebrow">OKF v0.3 · local-first · zero dependencies</p>
+          <h1>
+            Bookmarks die.<br />
+            <em>Notes compound.</em>
+          </h1>
+          <p class="lead">
+            Shelf takes a link you saved, reads it, and writes a note you own — what it
+            is, the key points, why it matters, where you will use it. The note is a
+            typed Markdown file, so the reason you saved it outlives the tab.
+          </p>
+          <p class="lead lead-2">
+            This page is the long version: how the app works, the ideas it is built on,
+            and a clear walkthrough of <strong>OKF</strong> — the file format that makes
+            a folder of notes readable by both you and an agent.
+          </p>
+          <div class="cta-row">
+            <a class="btn btn-primary" href="#how">See how it works ↘</a>
+            <a class="btn" href="#okf">Read the OKF primer</a>
+          </div>
+          <p class="micro">
+            Code:
+            <a href="https://github.com/CodewithRaj-Hub/shelf">CodewithRaj-Hub/shelf</a>
+            · Live:
+            <a href="https://shelf-six-beta.vercel.app/">shelf-six-beta.vercel.app</a>
+          </p>
+        </div>
+
+        <div class="hero-art" aria-hidden="true">
+          <div class="note-card">
+            <p class="note-file">~/BookShelf $ cat Shelves/AI Engineering/2026-12-07-retrieval.md</p>
+            <p class="fm-row"><span class="k">type</span><span class="c">:</span> <span class="v">Link</span></p>
+            <p class="fm-row"><span class="k">description</span><span class="c">:</span> <span class="s">"Why retrieval beats longer context"</span></p>
+            <p class="fm-row"><span class="k">resource</span><span class="c">:</span> <span class="s">"https://…/retrieval"</span></p>
+            <p class="fm-row"><span class="k">concepts</span><span class="c">:</span> <span class="s">["retrieval", "context-windows"]</span></p>
+            <hr />
+            <p class="h">## Why it matters</p>
+            <p class="body-line"></p>
+            <p class="body-line short"></p>
+            <p class="h">## Concepts</p>
+            <p class="link-line">[Retrieval](/Knowledge/retrieval.md)</p>
+            <p class="tui-keys">tab switch note&nbsp;&nbsp;·&nbsp;&nbsp;ctrl-p commands</p>
+          </div>
+          <div class="chips">
+            <span class="chip">retrieval</span>
+            <span class="chip">context windows</span>
+            <span class="chip">evals</span>
+          </div>
+        </div>
+      </section>
+
+      <p class="ticker">A NOTE IS A CLAIM ABOUT A SOURCE · THE FOLDER IS THE DATABASE · NO EXPORT STEP, EVER</p>
+
+      <!-- ─────────────────────────── 01 problem ─────────────────────────── -->
+      <section class="section" id="problem">
+        <p class="sec-label"><span>01</span> The problem</p>
+        <h2 class="sec-title">The graveyard is full of <em>good intentions.</em></h2>
+        <p class="sec-body">
+          You save something because it matters today. Six weeks later it is a title in
+          a list you scroll past. Nothing about a bookmark records <em>why</em> it was
+          worth your attention — so reopening it costs the same as finding it the first
+          time.
+        </p>
+
+        <div class="grid-3">
+          <article class="card">
+            <p class="card-k">01 / Capture</p>
+            <h3>The save is easy</h3>
+            <p>
+              A bookmark is one click. That is why you have hundreds, and why almost none
+              of them are read twice.
+            </p>
+          </article>
+          <article class="card">
+            <p class="card-k">02 / Decay</p>
+            <h3>The context evaporates</h3>
+            <p>
+              The thread, the reason, the colleague who sent it — none of it is in the
+              URL. What is left is a link and a guess.
+            </p>
+          </article>
+          <article class="card">
+            <p class="card-k">03 / Shelf</p>
+            <h3>The note is the point</h3>
+            <p>
+              Write the summary at save time, link it to the ideas it shares with older
+              notes, and the link has a reason to be reopened.
+            </p>
+          </article>
+        </div>
+
+        <blockquote class="pull">
+          The unit of value is not the link. It is the note that says what the link was
+          for.
+        </blockquote>
+      </section>
+
+      <!-- ─────────────────────────── 02 how ─────────────────────────── -->
+      <section class="section" id="how">
+        <p class="sec-label"><span>02</span> How it works</p>
+        <h2 class="sec-title">One paste. <em>Seven steps.</em></h2>
+        <p class="sec-body">
+          Pick a step to see what the code actually does. Every step is a file in the
+          repository — nothing here is a mock-up.
+        </p>
+
+        <div class="stepper">
+          <ol class="steps" role="tablist" aria-label="Pipeline steps">
+            <li>
+              <button class="step is-active" data-step="0" role="tab" aria-selected="true">
+                <span class="n">01</span><span class="t">Capture</span><span class="a">→</span>
+              </button>
+            </li>
+            <li>
+              <button class="step" data-step="1" role="tab" aria-selected="false">
+                <span class="n">02</span><span class="t">Fetch</span><span class="a">→</span>
+              </button>
+            </li>
+            <li>
+              <button class="step" data-step="2" role="tab" aria-selected="false">
+                <span class="n">03</span><span class="t">Read</span><span class="a">→</span>
+              </button>
+            </li>
+            <li>
+              <button class="step" data-step="3" role="tab" aria-selected="false">
+                <span class="n">04</span><span class="t">Write</span><span class="a">→</span>
+              </button>
+            </li>
+            <li>
+              <button class="step" data-step="4" role="tab" aria-selected="false">
+                <span class="n">05</span><span class="t">Link</span><span class="a">→</span>
+              </button>
+            </li>
+            <li>
+              <button class="step" data-step="5" role="tab" aria-selected="false">
+                <span class="n">06</span><span class="t">Compute</span><span class="a">→</span>
+              </button>
+            </li>
+            <li>
+              <button class="step" data-step="6" role="tab" aria-selected="false">
+                <span class="n">07</span><span class="t">Resurface</span><span class="a">↻</span>
+              </button>
+            </li>
+          </ol>
+
+          <div class="panels">
+            <article class="panel is-active" data-panel="0">
+              <p class="panel-k">src/app.js · capture box</p>
+              <h3>You paste a URL and pick a shelf</h3>
+              <p>
+                LinkedIn posts, GitHub repos, arXiv papers, articles and YouTube links all
+                arrive the same way. The model suggests a shelf; you can override it, or
+                leave the note in the inbox.
+              </p>
+              <p class="why">
+                <span>Why</span> One input shape keeps the pipeline identical for every
+                source, so adding a site is a parsing concern, not a new workflow.
+              </p>
+            </article>
+
+            <article class="panel" data-panel="1">
+              <p class="panel-k">server/net.mjs</p>
+              <h3>The server fetches the page itself</h3>
+              <p>
+                Requests go out from Node, honouring <code>SHELF_PROXY</code> or the
+                Windows PAC configuration when you are behind a corporate proxy.
+                Private and loopback addresses are refused, so a saved link cannot be
+                used to probe your own network.
+              </p>
+              <p class="why">
+                <span>Why</span> A server-side fetch sees the article instead of a
+                paywall-shaped shadow of it, and it keeps the browser out of
+                cross-origin trouble.
+              </p>
+            </article>
+
+            <article class="panel" data-panel="2">
+              <p class="panel-k">server/ai.mjs · server/providers.mjs</p>
+              <h3>A model reads it into a fixed shape</h3>
+              <p>
+                The model returns structured fields, not prose: what it is, key points,
+                why it matters, where it will be useful, tags, concepts, a suggested
+                shelf. One of four providers answers — OpenRouter, OpenAI, Anthropic or
+                xAI — with your own key.
+              </p>
+              <p class="why">
+                <span>Why</span> Asking for fields instead of an essay is what makes the
+                result writable, filterable and comparable across a thousand notes.
+              </p>
+            </article>
+
+            <article class="panel" data-panel="3">
+              <p class="panel-k">server/markdown.mjs</p>
+              <h3>The note is written as an OKF document</h3>
+              <p>
+                YAML frontmatter carries the machine-readable facts; the body has fixed
+                headings — <code>What it is</code>, <code>Key points</code>,
+                <code>Why it matters</code>, <code>Where this will be useful</code>,
+                <code>Concepts</code>, <code>Connections</code>, <code>My note</code>.
+              </p>
+              <p class="why">
+                <span>Why</span> Fixed headings mean a diff between two versions is
+                meaningful, and a grep across the folder returns the same section every
+                time.
+              </p>
+            </article>
+
+            <article class="panel" data-panel="4">
+              <p class="panel-k">server/okf.mjs</p>
+              <h3>Each concept becomes a real file</h3>
+              <p>
+                A concept is not a tag in a database row. It is a page at
+                <code>/Knowledge/&lt;id&gt;.md</code>, and every note that mentions it links
+                there with a bundle-absolute path, alongside related concepts and working
+                notes.
+              </p>
+              <p class="why">
+                <span>Why</span> Backlinks, indexes and graph structure all fall out of
+                the filesystem. There is no index to rebuild after a crash.
+              </p>
+            </article>
+
+            <article class="panel" data-panel="5">
+              <p class="panel-k">server/knowledge.mjs</p>
+              <h3>Themes are computed, not stored</h3>
+              <p>
+                Concepts that appear in the same note form weighted co-occurrence edges.
+                Label propagation turns those edges into theme clusters, which are read
+                back as observations: the dominant theme, a bridge between two themes,
+                concepts resting on a single link, dormant threads.
+              </p>
+              <p class="why">
+                <span>Why</span> The graph is deterministic — the same library always
+                produces the same clusters — so it can be recomputed on demand and never
+                needs a migration.
+              </p>
+            </article>
+
+            <article class="panel" data-panel="6">
+              <p class="panel-k">server/wrapup.mjs</p>
+              <h3>The review brings the forgotten back</h3>
+              <p>
+                Weekly and monthly wrapups report what you saved, what connects to older
+                notes, what has been sitting unopened, and what to do next. Saving one
+                writes <code>Wrapups/&lt;id&gt;.md</code> — another typed OKF document.
+              </p>
+              <p class="why">
+                <span>Why</span> Reopening a link is tracked in
+                <code>.data/activity.json</code>, outside the notes. Usage is a fact about
+                the reader, not about the article.
+              </p>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <!-- ─────────────────────────── 03 OKF ─────────────────────────── -->
+      <section class="section band" id="okf">
+        <div class="band-inner">
+          <p class="sec-label"><span>03</span> The format</p>
+          <h2 class="sec-title">OKF, in <em>five rules.</em></h2>
+          <p class="sec-body">
+            <strong>OKF — Open Knowledge Format</strong> — is a small convention for
+            knowledge bundles: a folder of Markdown documents with YAML frontmatter.
+            Shelf writes OKF <strong>v0.3</strong>. The whole format fits in five rules,
+            and together they are what make a folder readable by a person, by
+            <code>grep</code>, and by an agent without any conversion step.
+          </p>
+
+          <ol class="rules">
+            <li>
+              <span class="r">01</span>
+              <h3>Every document declares a type</h3>
+              <p>
+                <code>type</code> is the only required field. It says what a document is:
+                <code>Link</code>, <code>Concept</code>, <code>Review</code>,
+                <code>Shelf</code>, <code>Knowledge Bundle</code>. Everything else the
+                format leaves to you.
+              </p>
+            </li>
+            <li>
+              <span class="r">02</span>
+              <h3>Frontmatter for machines, body for people</h3>
+              <p>
+                Both live in one file, so there is no second store to sync and no drift
+                between the “data” and the “document”.
+              </p>
+            </li>
+            <li>
+              <span class="r">03</span>
+              <h3>Folders are the schema</h3>
+              <p>
+                <code>Knowledge/</code> holds concepts, <code>Wrapups/</code> holds
+                reviews, <code>Shelves/</code> holds links. Position plus type is the
+                model — no tables, no migrations.
+              </p>
+            </li>
+            <li>
+              <span class="r">04</span>
+              <h3>Links are bundle-absolute</h3>
+              <p>
+                <code>/Knowledge/retrieval.md</code>, never <code>../../</code>. The
+                bundle is a unit: move the folder, sync it, zip it, and links still
+                resolve.
+              </p>
+            </li>
+            <li>
+              <span class="r">05</span>
+              <h3>Indexes give you progressive disclosure</h3>
+              <p>
+                <code>index.md</code> lists children with a one-line description each.
+                A reader — human or model — can decide what to open without opening
+                everything.
+              </p>
+            </li>
+          </ol>
+
+          <h3 class="sub-head">Anatomy of one note</h3>
+          <p class="sec-body tight">
+            Click a field to see why it exists. Every row below is a real line from a
+            note Shelf writes.
+          </p>
+
+          <div class="note-demo">
+            <div class="note" role="tablist" aria-label="Frontmatter fields">
+              <p class="note-file">Shelves/AI Engineering/2026-12-07-retrieval.md</p>
+              <button class="fm" data-field="type" role="tab" aria-selected="true">
+                <span class="k">type</span><span class="c">:</span><span class="v">Link</span>
+              </button>
+              <button class="fm" data-field="title" role="tab" aria-selected="false">
+                <span class="k">title</span><span class="c">:</span><span class="s">"Why retrieval beats longer context"</span>
+              </button>
+              <button class="fm" data-field="description" role="tab" aria-selected="false">
+                <span class="k">description</span><span class="c">:</span><span class="s">"Long context helps until it doesn't; retrieval stays cheap."</span>
+              </button>
+              <button class="fm" data-field="resource" role="tab" aria-selected="false">
+                <span class="k">resource</span><span class="c">:</span><span class="s">"https://example.com/retrieval"</span>
+              </button>
+              <button class="fm" data-field="timestamp" role="tab" aria-selected="false">
+                <span class="k">timestamp</span><span class="c">:</span><span class="v">2026-12-07T09:14:02.118Z</span>
+              </button>
+              <button class="fm" data-field="concepts" role="tab" aria-selected="false">
+                <span class="k">concepts</span><span class="c">:</span><span class="s">["retrieval", "context-windows"]</span>
+              </button>
+              <button class="fm" data-field="source" role="tab" aria-selected="false">
+                <span class="k">source</span><span class="c">:</span><span class="v">Article</span>
+              </button>
+              <hr />
+              <p class="body-line h">## What it is</p>
+              <p class="body-line"></p>
+              <p class="body-line h">## Key points</p>
+              <p class="body-line short"></p>
+              <p class="body-line h">## My note</p>
+            </div>
+
+            <div class="explain">
+              <div class="ex is-active" data-explain="type">
+                <p class="ex-k">type: Link</p>
+                <p>
+                  The one required field. It tells every consumer what this file is, so a
+                  folder of four hundred notes can be sorted by kind before anything is
+                  opened. Change the type and the same document becomes a concept page or
+                  a review.
+                </p>
+              </div>
+              <div class="ex" data-explain="title">
+                <p class="ex-k">title</p>
+                <p>
+                  The human label. It appears in shelf listings, index entries and graph
+                  nodes — anywhere the file name would be too literal.
+                </p>
+              </div>
+              <div class="ex" data-explain="description">
+                <p class="ex-k">description</p>
+                <p>
+                  Always one sentence. This is what <code>index.md</code> shows instead of
+                  the whole note: progressive disclosure at the file level, so an agent can
+                  triage forty links by reading forty lines.
+                </p>
+              </div>
+              <div class="ex" data-explain="resource">
+                <p class="ex-k">resource</p>
+                <p>
+                  The URL the note came from. It turns the note into a re-checkable claim
+                  about a source, rather than an opinion floating free of one.
+                </p>
+              </div>
+              <div class="ex" data-explain="timestamp">
+                <p class="ex-k">timestamp</p>
+                <p>
+                  When it entered the shelf. Every ordering decision, every “dormant
+                  thread” observation and the weekly review read this field.
+                </p>
+              </div>
+              <div class="ex" data-explain="concepts">
+                <p class="ex-k">concepts</p>
+                <p>
+                  An array of concept ids — the only join table in the system, and it is
+                  plain text. Each id resolves to a page at
+                  <code>/Knowledge/&lt;id&gt;.md</code>, which is how a link between two
+                  notes becomes a link in a graph.
+                </p>
+              </div>
+              <div class="ex" data-explain="source">
+                <p class="ex-k">source</p>
+                <p>
+                  Where it came from — article, repo, paper, video, post. Cheap to record
+                  at write time, and it drives the colours and counts in the knowledge
+                  view.
+                </p>
+              </div>
+            </div>
+          </div>
+
+          <h3 class="sub-head">The bundle on disk</h3>
+          <div class="tree-wrap">
+            <pre class="tree"><code>BookShelf/
+├── index.md                    <span>type: Knowledge Bundle — the entry point</span>
+├── log.md                      <span>append-only change history, one block per day</span>
+├── Knowledge/
+│   ├── index.md                <span>themes → concept links (no frontmatter, per spec)</span>
+│   └── retrieval.md            <span>type: Concept — links, related, working notes</span>
+├── Wrapups/
+│   └── 2026-W49.md             <span>type: Review</span>
+├── Shelves/
+│   └── AI Engineering/
+│       ├── _shelf.md           <span>type: Shelf</span>
+│       └── 2026-12-07-....md   <span>type: Link</span>
+└── Inbox/                      <span>unfiled links</span></code></pre>
+            <button class="copy" data-copy aria-label="Copy the tree">copy</button>
+          </div>
+
+          <div class="payoff">
+            <p class="payoff-k">What the format buys you</p>
+            <ul>
+              <li>
+                <strong>You can leave.</strong> The folder opens in Obsidian, VS Code or
+                <code>less</code>. Deleting the app deletes nothing you care about.
+              </li>
+              <li>
+                <strong>An agent can navigate it.</strong> Read the root index, follow a
+                concept page, quote a note with its source — no tooling required.
+              </li>
+              <li>
+                <strong>Review is a diff.</strong> Fixed headings and stable types mean
+                changes are readable, and a review is just a comparison over time.
+              </li>
+              <li>
+                <strong>Nothing needs a migration.</strong> Adding a field is a text edit;
+                adding a document type is a new <code>type</code> value.
+              </li>
+            </ul>
+          </div>
+        </div>
+      </section>
+
+      <!-- ─────────────────────────── 04 concepts ─────────────────────────── -->
+      <section class="section" id="concepts">
+        <p class="sec-label"><span>04</span> Core concepts</p>
+        <h2 class="sec-title">The ideas <em>under the hood.</em></h2>
+        <p class="sec-body">
+          Each card names a decision and the file where it lives. These are the parts
+          worth copying into your own project.
+        </p>
+
+        <div class="grid-cards">
+          <article class="mini">
+            <p class="mini-k">server/markdown.mjs</p>
+            <h3>Files are the API</h3>
+            <p>
+              The note builder is the contract. Change the app, and the notes you already
+              wrote still parse.
+            </p>
+          </article>
+          <article class="mini">
+            <p class="mini-k">api/index.js</p>
+            <h3>One handler, two runtimes</h3>
+            <p>
+              The Vercel function re-exports the same <code>handler</code> that
+              <code>node server.mjs</code> uses, so local and deployed cannot drift.
+            </p>
+          </article>
+          <article class="mini">
+            <p class="mini-k">package.json</p>
+            <h3>Zero dependencies</h3>
+            <p>
+              Node 18 or newer, nothing else. Clone and run — which also means a deploy
+              is a copy, not a build.
+            </p>
+          </article>
+          <article class="mini">
+            <p class="mini-k">server/google.mjs</p>
+            <h3>Least privilege by scope</h3>
+            <p>
+              <code>drive.file</code> and <code>drive.appdata</code> only: Shelf sees the
+              folder it created, never the rest of your Drive.
+            </p>
+          </article>
+          <article class="mini">
+            <p class="mini-k">.data/keys.json · server/keyvault.mjs</p>
+            <h3>Secrets stay out of notes</h3>
+            <p>
+              Keys live in <code>.data/keys.json</code>, in a sealed cookie on serverless,
+              or AES-GCM encrypted in the Drive app data folder. Never in the vault.
+            </p>
+          </article>
+          <article class="mini">
+            <p class="mini-k">server/knowledge.mjs</p>
+            <h3>Deterministic graph</h3>
+            <p>
+              No model in the knowledge layer. The same library always yields the same
+              clusters, so results are reproducible.
+            </p>
+          </article>
+          <article class="mini">
+            <p class="mini-k">server/activity.mjs</p>
+            <h3>Compute, don’t store</h3>
+            <p>
+              Themes, edges and counts are derived on demand. The only persisted fact is
+              which links you reopened.
+            </p>
+          </article>
+          <article class="mini">
+            <p class="mini-k">server/env.mjs · session.mjs</p>
+            <h3>Degrade by environment</h3>
+            <p>
+              Local disk and file sessions locally; Drive and sealed-cookie sessions when
+              serverless. Same code path, different substrate.
+            </p>
+          </article>
+          <article class="mini">
+            <p class="mini-k">server/net.mjs</p>
+            <h3>Real networks included</h3>
+            <p>
+              Proxy and PAC detection for corporate machines, with a guard that refuses
+              loopback and private addresses.
+            </p>
+          </article>
+        </div>
+      </section>
+
+      <!-- ─────────────────────────── 05 takeaways ─────────────────────────── -->
+      <section class="section" id="takeaways">
+        <p class="sec-label"><span>05</span> Takeaways</p>
+        <h2 class="sec-title">What to steal <em>for your own build.</em></h2>
+
+        <ol class="takeaways">
+          <li>
+            <span class="t-n">01</span>
+            <p>
+              <strong>A file format outlives your app.</strong> Pick the format first and
+              the interface becomes replaceable.
+            </p>
+          </li>
+          <li>
+            <span class="t-n">02</span>
+            <p>
+              <strong>Frontmatter is the database you already have.</strong> Typed YAML at
+              the top of a file replaces a surprising number of tables.
+            </p>
+          </li>
+          <li>
+            <span class="t-n">03</span>
+            <p>
+              <strong>Indexes are how agents navigate.</strong> A one-line description per
+              child is worth more than a bigger context window.
+            </p>
+          </li>
+          <li>
+            <span class="t-n">04</span>
+            <p>
+              <strong>Typed documents beat migrations.</strong> A new <code>type</code> is
+              a feature; a schema change is an incident.
+            </p>
+          </li>
+          <li>
+            <span class="t-n">05</span>
+            <p>
+              <strong>Store the evidence, compute the conclusions.</strong> Keep the note
+              and the source; derive themes, counts and clusters on demand.
+            </p>
+          </li>
+          <li>
+            <span class="t-n">06</span>
+            <p>
+              <strong>Least privilege is a scope string you can defend.</strong> Request
+              the narrowest access that still does the job, and say so in the privacy
+              policy.
+            </p>
+          </li>
+          <li>
+            <span class="t-n">07</span>
+            <p>
+              <strong>Zero dependencies is a deployment strategy.</strong> Fewer moving
+              parts is a feature you can measure in minutes saved.
+            </p>
+          </li>
+        </ol>
+      </section>
+
+      <!-- ─────────────────────────── 06 run ─────────────────────────── -->
+      <section class="section band" id="run">
+        <div class="band-inner run-grid">
+          <div>
+            <p class="sec-label"><span>06</span> Run it</p>
+            <h2 class="sec-title">Three commands, <em>one key.</em></h2>
+            <p class="sec-body">
+              The only thing you must supply is one model API key. Google Drive is
+              optional, and a local folder needs no account at all.
+            </p>
+            <div class="code-wrap">
+              <pre class="tree"><code>git clone https://github.com/CodewithRaj-Hub/shelf.git
+cd shelf
+cp .env.example .env   <span># add one model key</span>
+npm start              <span># → http://localhost:5180</span></code></pre>
+              <button class="copy" data-copy aria-label="Copy the commands">copy</button>
+            </div>
+            <p class="micro">
+              Node 18+ · no <code>npm install</code> · open <code>localhost</code>, not
+              <code>127.0.0.1</code>, so the session cookie matches the redirect URI.
+            </p>
+          </div>
+
+          <div class="keys">
+            <p class="keys-k">Where the keys come from</p>
+            <table>
+              <thead>
+                <tr>
+                  <th>Needed for</th>
+                  <th>Variable</th>
+                  <th>Get it</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td>AI, required (any one)</td>
+                  <td><code>OPENROUTER_API_KEY</code></td>
+                  <td><a href="https://openrouter.ai/keys">openrouter.ai/keys</a></td>
+                </tr>
+                <tr>
+                  <td>AI, alternative</td>
+                  <td><code>OPENAI_API_KEY</code></td>
+                  <td><a href="https://platform.openai.com/api-keys">platform.openai.com</a></td>
+                </tr>
+                <tr>
+                  <td>AI, alternative</td>
+                  <td><code>ANTHROPIC_API_KEY</code></td>
+                  <td><a href="https://console.anthropic.com/settings/keys">console.anthropic.com</a></td>
+                </tr>
+                <tr>
+                  <td>AI, alternative</td>
+                  <td><code>XAI_API_KEY</code></td>
+                  <td><a href="https://console.x.ai">console.x.ai</a></td>
+                </tr>
+                <tr>
+                  <td>Drive mode, optional</td>
+                  <td><code>GOOGLE_CLIENT_ID</code><br /><code>GOOGLE_CLIENT_SECRET</code></td>
+                  <td><a href="https://console.cloud.google.com/">Google Cloud Console</a></td>
+                </tr>
+              </tbody>
+            </table>
+            <p class="keys-note">
+              Step-by-step Google setup, including the exact redirect URI, is in the
+              <a href="https://github.com/CodewithRaj-Hub/shelf#readme">README</a>.
+            </p>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="footer">
+      <div class="foot-row">
+        <img src="logo.svg" alt="" width="22" height="22" />
+        <p>
+          <strong>Shelf</strong> — a field guide to notes that outlive the bookmark.
+        </p>
+      </div>
+      <p class="foot-links">
+        <a href="https://github.com/CodewithRaj-Hub/shelf">Source</a>
+        <a href="https://github.com/CodewithRaj-Hub/shelf/blob/main/docs/self-hosting.md">Self-hosting guide</a>
+        <a href="https://shelf-six-beta.vercel.app/">Live app</a>
+        <a href="https://github.com/CodewithRaj-Hub/shelf/blob/main/LICENSE">MIT</a>
+      </p>
+      <p class="foot-fine">
+        OKF v0.3 · Markdown + YAML frontmatter · built by Rajkumar Karuppaiya
+      </p>
+    </footer>
+
+    <script src="site.js"></script>
+  </body>
+</html>

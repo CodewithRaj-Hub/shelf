@@ -11,8 +11,12 @@
 // Everything here is best effort: a Drive outage must never block sign-in or
 // break a key that already works from the session cookie.
 
+// The blob also carries the reader's preferences (theme, chosen model), so a new
+// browser gets the same shelf it left behind and not just the same keys.
+
 import { createCipheriv, createDecipheriv, randomBytes } from "node:crypto";
 import { deleteAppData, readAppData, writeAppData } from "./google.mjs";
+import { sanitizePreferences } from "./preferences.mjs";
 import { sealingKey } from "./session.mjs";
 
 const FILE = "shelf-keyvault.bin";
@@ -31,19 +35,25 @@ const onlyStrings = (value) => {
   return clean;
 };
 
-export function sealVault(keys, owner = "shelf-reader") {
+export function sealVault(keys, owner = "shelf-reader", preferences = {}) {
   const iv = randomBytes(12);
   const cipher = createCipheriv("aes-256-gcm", sealingKey("shelf-keyvault"), iv, {
     authTagLength: 16,
   });
   cipher.setAAD(associated(owner));
-  const payload = JSON.stringify({ v: 1, keys: onlyStrings(keys), savedAt: Date.now() });
+  const payload = JSON.stringify({
+    v: 2,
+    keys: onlyStrings(keys),
+    preferences: sanitizePreferences(preferences),
+    savedAt: Date.now(),
+  });
   const body = Buffer.concat([cipher.update(payload, "utf8"), cipher.final()]);
   const tag = cipher.getAuthTag();
   return `v1.${iv.toString("base64url")}.${tag.toString("base64url")}.${body.toString("base64url")}`;
 }
 
-export function openVault(text, owner = "shelf-reader") {
+// v1 blobs held keys only; v2 holds keys plus preferences. Both still read.
+export function openProfile(text, owner = "shelf-reader") {
   const parts = String(text ?? "")
     .trim()
     .split(".");
@@ -62,38 +72,56 @@ export function openVault(text, owner = "shelf-reader") {
       decipher.final(),
     ]).toString("utf8");
     const parsed = JSON.parse(body);
-    if (parsed?.v !== 1) return null;
-    return onlyStrings(parsed.keys);
+    if (parsed?.v !== 1 && parsed?.v !== 2) return null;
+    return {
+      keys: onlyStrings(parsed.keys),
+      preferences: sanitizePreferences(parsed.preferences),
+    };
   } catch {
     // Wrong secret, wrong owner, interrupted write: treat it as "no backup".
     return null;
   }
 }
 
+export function openVault(text, owner = "shelf-reader") {
+  return openProfile(text, owner)?.keys ?? null;
+}
+
 export const canBackUp = (session) => Boolean(session?.tokens?.access_token);
 
-export async function readKeyVault(session) {
-  if (!canBackUp(session)) return {};
+export async function readProfileVault(session) {
+  const empty = { keys: {}, preferences: {} };
+  if (!canBackUp(session)) return empty;
   try {
     const text = await readAppData(session, FILE);
-    if (!text) return {};
-    return openVault(text, ownerOf(session)) ?? {};
+    if (!text) return empty;
+    return openProfile(text, ownerOf(session)) ?? empty;
   } catch {
     // No drive.appdata grant yet, Drive down, quota: carry on without it.
-    return {};
+    return empty;
   }
 }
 
-export async function writeKeyVault(session, keys) {
+export async function readKeyVault(session) {
+  return (await readProfileVault(session)).keys;
+}
+
+export async function writeProfileVault(session, { keys = {}, preferences = {} } = {}) {
   if (!canBackUp(session)) return false;
   try {
-    if (!Object.keys(onlyStrings(keys)).length) {
+    const hasKeys = Object.keys(onlyStrings(keys)).length > 0;
+    const hasPreferences = Object.keys(sanitizePreferences(preferences)).length > 0;
+    if (!hasKeys && !hasPreferences) {
       await deleteAppData(session, FILE);
       return true;
     }
-    await writeAppData(session, FILE, sealVault(keys, ownerOf(session)));
+    await writeAppData(session, FILE, sealVault(keys, ownerOf(session), preferences));
     return true;
   } catch {
     return false;
   }
+}
+
+export async function writeKeyVault(session, keys) {
+  return writeProfileVault(session, { keys, preferences: session?.preferences ?? {} });
 }

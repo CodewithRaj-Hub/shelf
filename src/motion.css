@@ -53,6 +53,7 @@
 /* grids and lists that arrive with a view get a small cascade */
 
 .main.view-enter .shelf-grid > *,
+.main.view-enter .flip-grid > *,
 .main.view-enter .note-grid > *,
 .main.view-enter .provider-grid > *,
 .main.view-enter .theme-grid > *,
@@ -62,6 +63,7 @@
 }
 
 .main.view-enter .shelf-grid > *:nth-child(2),
+.main.view-enter .flip-grid > *:nth-child(2),
 .main.view-enter .note-grid > *:nth-child(2),
 .main.view-enter .provider-grid > *:nth-child(2),
 .main.view-enter .theme-grid > *:nth-child(2),
@@ -71,6 +73,7 @@
 }
 
 .main.view-enter .shelf-grid > *:nth-child(3),
+.main.view-enter .flip-grid > *:nth-child(3),
 .main.view-enter .note-grid > *:nth-child(3),
 .main.view-enter .provider-grid > *:nth-child(3),
 .main.view-enter .theme-grid > *:nth-child(3),
@@ -80,6 +83,7 @@
 }
 
 .main.view-enter .shelf-grid > *:nth-child(4),
+.main.view-enter .flip-grid > *:nth-child(4),
 .main.view-enter .note-grid > *:nth-child(4),
 .main.view-enter .provider-grid > *:nth-child(4),
 .main.view-enter .theme-grid > *:nth-child(4),
@@ -89,6 +93,7 @@
 }
 
 .main.view-enter .shelf-grid > *:nth-child(n + 5),
+.main.view-enter .flip-grid > *:nth-child(n + 5),
 .main.view-enter .note-grid > *:nth-child(n + 5),
 .main.view-enter .theme-grid > *:nth-child(n + 5),
 .main.view-enter .concept-grid > *:nth-child(n + 5) {

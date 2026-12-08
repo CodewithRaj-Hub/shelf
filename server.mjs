@@ -28,7 +28,12 @@ import { syncLocalToDrive } from "./server/sync.mjs";
 import { loadActivity, recordOpen } from "./server/activity.mjs";
 import { buildKnowledge } from "./server/knowledge.mjs";
 import { privacyHTML, termsHTML } from "./server/legal.mjs";
-import { readKeyVault, writeKeyVault } from "./server/keyvault.mjs";
+import { readProfileVault, writeKeyVault, writeProfileVault } from "./server/keyvault.mjs";
+import {
+  hydratePreferences,
+  preferencesFor,
+  rememberPreferences,
+} from "./server/preferences.mjs";
 import { forgetModels, listModels } from "./server/model-list.mjs";
 import { askLibrary } from "./server/chat.mjs";
 import { buildWrapup, writeBrief } from "./server/wrapup.mjs";
@@ -156,6 +161,13 @@ async function handleApi(request, response, url) {
   }
 
   if (pathname === "/auth/google" && request.method === "GET") {
+    // Local folders need no account, so an install without a Google client must
+    // send the reader back to the landing page with an explanation, not JSON.
+    if (!googleConfigured()) {
+      const message =
+        "Google Drive sync is not set up on this server. Local folders work without an account — add GOOGLE_CLIENT_ID and GOOGLE_CLIENT_SECRET to .env to turn Drive on.";
+      return redirect(response, `/?auth=error&message=${encodeURIComponent(message)}`);
+    }
     const cookies = parseCookies(request.headers.cookie ?? "");
     const current = getSession(cookies.shelf_session ?? "");
     // Signing in from a local shelf with ?sync=1 remembers the folder, so the
@@ -195,17 +207,28 @@ async function handleApi(request, response, url) {
     // Keys pasted before signing in ride in the sealed session on a serverless
     // deploy, and the encrypted copy in Drive brings them back on a new browser.
     // The browser's own copy wins because it is the most recent.
-    const vaulted = await readKeyVault(profile);
-    const keys = { ...vaulted, ...(previous?.keys ?? {}) };
-    const sessionId = createSession({
+    const vaulted = await readProfileVault(profile);
+    const keys = { ...vaulted.keys, ...(previous?.keys ?? {}) };
+    const session = {
       ...profile,
       mode: "google",
       provider: previous?.provider,
       models: previous?.models,
       keys: Object.keys(keys).length ? keys : undefined,
-      keyBackup: Object.keys(vaulted).length > 0,
+      keyBackup: Object.keys(vaulted.keys).length > 0,
       syncPending: pendingRoot,
-    });
+    };
+    // The theme and the model choice survive a sign-out: the Drive copy wins
+    // because it is the record that outlived the last session.
+    const carried = {
+      theme: previous?.theme,
+      provider: previous?.provider,
+      models: previous?.models,
+      ...vaulted.preferences,
+    };
+    hydratePreferences(session, carried);
+    rememberPreferences(session, session.preferences);
+    const sessionId = createSession(session);
     return redirect(response, pendingRoot ? "/?synced=1" : "/", {
       "set-cookie": sessionCookie(sessionId, secureCookies),
     });
@@ -260,6 +283,14 @@ async function handleApi(request, response, url) {
       createdAt: Date.now(),
       model: "",
     };
+    // A folder reopened tomorrow should still be the palette and model you left
+    // it in. The session you just had is the most recent word on that.
+    const carried = preferencesFor({ mode: "local" });
+    if (previous?.theme) carried.theme = previous.theme;
+    if (previous?.provider) carried.provider = previous.provider;
+    if (previous?.models) carried.models = previous.models;
+    hydratePreferences(profile, carried);
+    rememberPreferences(profile, profile.preferences);
 
     localVault.invalidateVault();
     const vault = await localVault.loadVault(profile, { fresh: true });
@@ -337,6 +368,9 @@ async function handleApi(request, response, url) {
       activity: loadActivity(),
       okfVersion: "0.3",
       ai: aiState(session),
+      // The profile copy is the source of truth: another browser may have
+      // changed the palette since this session was opened.
+      preferences: { theme: preferencesFor(session).theme ?? session.theme ?? "" },
       sync: session.syncPending ? { pending: true, root: session.syncPending } : null,
       configured: { google: googleConfigured(), ai: anyAiKey(session) },
     });
@@ -409,11 +443,47 @@ async function handleApi(request, response, url) {
     });
     session.provider = provider.id;
     session.models = { ...(session.models ?? {}), [provider.id]: model };
+    rememberPreferences(session, { provider: provider.id, models: session.models });
     persistSessions();
+    void writeProfileVault(session, {
+      keys: session.keys ?? {},
+      preferences: session.preferences ?? {},
+    });
     return sendJson(
       response,
       200,
       { ok: true, ai: aiState(session) },
+      { "set-cookie": sessionCookie(id, secureCookies, session) }
+    );
+  }
+
+  // The theme belongs to the reader, not to one browser session, so it is kept
+  // with the profile: sign out, sign in on another machine, same palette.
+  if (pathname === "/api/preferences" && request.method === "POST") {
+    assertSameOrigin(request);
+    const { id, session } = requireSession(request);
+    const body = await readJson(request);
+    const patch = {};
+    if (body.theme !== undefined) {
+      const theme = String(body.theme ?? "").trim();
+      if (!/^[a-z][a-z0-9-]{0,23}$/.test(theme)) {
+        const error = new Error("Unknown theme.");
+        error.status = 400;
+        throw error;
+      }
+      patch.theme = theme;
+      session.theme = theme;
+    }
+    rememberPreferences(session, patch);
+    persistSessions();
+    void writeProfileVault(session, {
+      keys: session.keys ?? {},
+      preferences: session.preferences ?? {},
+    });
+    return sendJson(
+      response,
+      200,
+      { ok: true, preferences: session.preferences ?? {} },
       { "set-cookie": sessionCookie(id, secureCookies, session) }
     );
   }
@@ -682,11 +752,13 @@ async function handleApi(request, response, url) {
 }
 
 const staticAllowlist =
-  /^\/(src\/[\w.-]+|index\.html|google[A-Za-z0-9_-]*\.html|logo\.svg|favicon\.svg|favicon\.ico|manifest\.webmanifest|icon-192\.png|icon-512\.png|icon-maskable-512\.png|apple-touch-icon\.png)$/;
+  /^\/(src\/[\w.-]+|app\.html|google[A-Za-z0-9_-]*\.html|logo\.svg|favicon\.svg|favicon\.ico|manifest\.webmanifest|icon-192\.png|icon-512\.png|icon-maskable-512\.png|apple-touch-icon\.png)$/;
 
 async function serveStatic(request, response, pathname) {
   if (pathname === "/") {
-    pathname = "/index.html";
+    // index.html is the static field guide published to GitHub Pages;
+    // the app shell lives in app.html so both can share the same root.
+    pathname = "/app.html";
   }
   if (!staticAllowlist.test(pathname)) {
     response.writeHead(404, { "content-type": "text/plain" });

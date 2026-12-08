@@ -277,6 +277,230 @@
   --danger: #d4291b;
 }
 
+/* ---------- 09 · Citrus Zest (leaf canvas, lime, forest ink) ---------- */
+
+:root[data-theme="citrus"] {
+  --paper: #f4f7ea;
+  --paper-2: #e9f0d7;
+  --surface: #ffffff;
+  --surface-2: #eef3e0;
+  --field: #fbfdf5;
+  --ink: #15210f;
+  --ink-2: #33462a;
+  --ink-3: #586b4a;
+  --ink-4: #8b9a7b;
+  --line-soft: rgba(21, 33, 15, 0.12);
+  --line-mid: rgba(21, 33, 15, 0.28);
+  --shadow: #22301a;
+  --blue: #2f7fa8;
+  --coral: #d95c3a;
+  --acid: #b6e34a;
+  --yellow: #e5cf4a;
+  --lavender: #b3a6e0;
+  --pink: #e08fb5;
+  --mint: #4fbf86;
+  --orange: #dd8f3d;
+  --cyan: #45b6bf;
+  --magenta: #b967c9;
+  --tan: #c9b184;
+  --rose: #d96f8f;
+  --accent: #3f8a20;
+  --success: #2f7d32;
+  --danger: #b83a1e;
+}
+
+/* ---------- 10 · Deep Tide (abyssal teal, aqua, sea glass) ---------- */
+
+:root[data-theme="tide"] {
+  --paper: #05181c;
+  --paper-2: #03141a;
+  --surface: #0a2429;
+  --surface-2: #0f2e34;
+  --field: #0b272c;
+  --ink: #e9fbf7;
+  --ink-2: #bcdcd8;
+  --ink-3: #83a4a1;
+  --ink-4: #5d7b79;
+  --line-soft: rgba(233, 251, 247, 0.14);
+  --line-mid: rgba(233, 251, 247, 0.3);
+  --shadow: #000b0d;
+  --blue: #60a5fa;
+  --coral: #fb7185;
+  --acid: #a3e635;
+  --yellow: #fbbf24;
+  --lavender: #a5b4fc;
+  --pink: #f9a8d4;
+  --mint: #34d399;
+  --orange: #fb923c;
+  --cyan: #22d3ee;
+  --magenta: #e879f9;
+  --tan: #d6b98c;
+  --rose: #fb7185;
+  --accent: #2dd4bf;
+  --success: #34d399;
+  --danger: #fb7185;
+}
+
+/* ---------- 11 · Cherry Soda (blush paper, cherry, plum ink) ---------- */
+
+:root[data-theme="cherry"] {
+  --paper: #fff1f4;
+  --paper-2: #fce4ea;
+  --surface: #ffffff;
+  --surface-2: #fbe0e8;
+  --field: #fffafb;
+  --ink: #2a1018;
+  --ink-2: #4e2531;
+  --ink-3: #7b4b58;
+  --ink-4: #a67f8a;
+  --line-soft: rgba(42, 16, 24, 0.12);
+  --line-mid: rgba(42, 16, 24, 0.28);
+  --shadow: #3d1a24;
+  --blue: #3f7fd0;
+  --coral: #f0688a;
+  --acid: #b8d94a;
+  --yellow: #f2c14a;
+  --lavender: #c3a9f0;
+  --pink: #f27ba6;
+  --mint: #5cc79a;
+  --orange: #ef8a4a;
+  --cyan: #4cc4cf;
+  --magenta: #c05ad0;
+  --tan: #d0ab90;
+  --rose: #e6457e;
+  --accent: #d81b53;
+  --success: #15803d;
+  --danger: #b31d1d;
+}
+
+/* ---------- 12 · Solar Flare (apricot wash, burnt orange, espresso) ---------- */
+
+:root[data-theme="solar"] {
+  --paper: #fdf4e9;
+  --paper-2: #f8e7d2;
+  --surface: #fffdf9;
+  --surface-2: #f6e6d0;
+  --field: #fffbf4;
+  --ink: #231407;
+  --ink-2: #4b301b;
+  --ink-3: #7b5b3e;
+  --ink-4: #aa8e71;
+  --line-soft: rgba(35, 20, 7, 0.12);
+  --line-mid: rgba(35, 20, 7, 0.28);
+  --shadow: #2e1a0c;
+  --blue: #2f7f9e;
+  --coral: #e2603a;
+  --acid: #b9d34a;
+  --yellow: #efb63c;
+  --lavender: #b09ad8;
+  --pink: #e88aa8;
+  --mint: #5cc39a;
+  --orange: #e2842a;
+  --cyan: #4bb8c0;
+  --magenta: #bf5aa8;
+  --tan: #cfa97f;
+  --rose: #dd5f7d;
+  --accent: #c2410c;
+  --success: #3f7d2f;
+  --danger: #b3261e;
+}
+
+/* ---------- 13 · Mocha Nocturne (espresso, caramel, cream type) ---------- */
+
+:root[data-theme="mocha"] {
+  --paper: #17110d;
+  --paper-2: #120d0a;
+  --surface: #221a14;
+  --surface-2: #2c2219;
+  --field: #1f1712;
+  --ink: #f7efe5;
+  --ink-2: #dbc7b4;
+  --ink-3: #b49d89;
+  --ink-4: #8b7764;
+  --line-soft: rgba(247, 239, 229, 0.15);
+  --line-mid: rgba(247, 239, 229, 0.32);
+  --shadow: #080402;
+  --blue: #7fa7cf;
+  --coral: #e08063;
+  --acid: #c3d468;
+  --yellow: #e8c06a;
+  --lavender: #bdb0d8;
+  --pink: #dda3bd;
+  --mint: #8ecfa8;
+  --orange: #e6a15c;
+  --cyan: #7fc4c9;
+  --magenta: #c98fc4;
+  --tan: #d3b08a;
+  --rose: #dd8f9f;
+  --accent: #e0a458;
+  --success: #8fc27a;
+  --danger: #e0654f;
+}
+
+/* ---------- 14 · Blueprint (drafting paper, navy ink, electric blue) ---------- */
+
+:root[data-theme="blueprint"] {
+  --paper: #eef3fb;
+  --paper-2: #e3ecf9;
+  --surface: #ffffff;
+  --surface-2: #e7effb;
+  --field: #f8fbff;
+  --ink: #0b2038;
+  --ink-2: #24405f;
+  --ink-3: #4d6484;
+  --ink-4: #8598b0;
+  --line-soft: rgba(11, 32, 56, 0.12);
+  --line-mid: rgba(11, 32, 56, 0.28);
+  --shadow: #0b2038;
+  --blue: #1b5cff;
+  --coral: #e0574f;
+  --acid: #b3d94a;
+  --yellow: #f0c05a;
+  --lavender: #a8b8f0;
+  --pink: #e88fb5;
+  --mint: #4dbf9a;
+  --orange: #e8914d;
+  --cyan: #37b6cf;
+  --magenta: #b06ad0;
+  --tan: #c2b39b;
+  --rose: #dd7290;
+  --accent: #1b5cff;
+  --success: #0f7a52;
+  --danger: #c0342b;
+}
+
+/* ---------- 15 · Voltage (graphite black, electric lime) ---------- */
+
+:root[data-theme="voltage"] {
+  --paper: #0a0b0a;
+  --paper-2: #060706;
+  --surface: #141614;
+  --surface-2: #1b1e1b;
+  --field: #121412;
+  --ink: #f2f6ee;
+  --ink-2: #cdd6c8;
+  --ink-3: #96a291;
+  --ink-4: #6d786a;
+  --line-soft: rgba(242, 246, 238, 0.14);
+  --line-mid: rgba(242, 246, 238, 0.3);
+  --shadow: #000000;
+  --blue: #6aa7e8;
+  --coral: #ff6b5a;
+  --acid: #c8f751;
+  --yellow: #ffc93c;
+  --lavender: #b9b3c9;
+  --pink: #ff9ab5;
+  --mint: #6fd6a8;
+  --orange: #ff9a4d;
+  --cyan: #6fd3e0;
+  --magenta: #e07ad6;
+  --tan: #c9a27c;
+  --rose: #ff7f9c;
+  --accent: #c8f751;
+  --success: #7ee787;
+  --danger: #ff6b6b;
+}
+
 /* ---------- theme picker ---------- */
 
 .theme-grid {

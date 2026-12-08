@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <title>Shelf — everything you save, understood.</title>
+    <meta
+      name="description"
+      content="Shelf turns saved links into Markdown notes you own: real summaries, key points, where each one is useful, and a knowledge graph that connects them. Local-first, with optional Google Drive sync."
+    />
+    <meta name="theme-color" content="#eee9df" />
+    <script>
+      // Paint the saved theme before the first frame so switching never flashes.
+      try {
+        var savedTheme = localStorage.getItem("shelf.theme");
+        if (savedTheme) document.documentElement.dataset.theme = savedTheme;
+      } catch (error) {}
+    </script>
+    <link rel="icon" type="image/svg+xml" href="/logo.svg" />
+    <link rel="icon" href="/favicon.ico" sizes="any" />
+    <link rel="icon" type="image/png" sizes="192x192" href="/icon-192.png" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <link rel="manifest" href="/manifest.webmanifest" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400..900&family=JetBrains+Mono:wght@400;600&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="/src/styles.css" />
+    <link rel="stylesheet" href="/src/theme.css" />
+    <link rel="stylesheet" href="/src/themes.css" />
+    <link rel="stylesheet" href="/src/motion.css" />
+    <link rel="stylesheet" href="/src/sleek.css" />
+    <link rel="stylesheet" href="/src/cards.css" />
+  </head>
+  <body>
+    <div id="app" class="app"></div>
+    <div id="overlay-root"></div>
+    <div id="toast-root"></div>
+    <script type="module" src="/src/app.js"></script>
+  </body>
+</html>

@@ -2,40 +2,2312 @@
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-    <title>Shelf — everything you save, understood.</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Shelf — bookmarks die, notes compound</title>
     <meta
       name="description"
-      content="Shelf turns saved links into Markdown notes you own: real summaries, key points, where each one is useful, and a knowledge graph that connects them. Local-first, with optional Google Drive sync."
+      content="How Shelf turns a saved link into a typed Markdown note: a walkthrough of the design decisions, the core concepts, and a plain-language OKF primer you can borrow."
     />
-    <meta name="theme-color" content="#eee9df" />
-    <script>
-      // Paint the saved theme before the first frame so switching never flashes.
-      try {
-        var savedTheme = localStorage.getItem("shelf.theme");
-        if (savedTheme) document.documentElement.dataset.theme = savedTheme;
-      } catch (error) {}
-    </script>
-    <link rel="icon" type="image/svg+xml" href="/logo.svg" />
-    <link rel="icon" href="/favicon.ico" sizes="any" />
-    <link rel="icon" type="image/png" sizes="192x192" href="/icon-192.png" />
-    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
-    <link rel="manifest" href="/manifest.webmanifest" />
+    <meta name="theme-color" content="#ffffff" />
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA2NCA2NCIgd2lkdGg9IjY0IiBoZWlnaHQ9IjY0IiByb2xlPSJpbWciIGFyaWEtbGFiZWw9IlNoZWxmIj4NCiAgPHJlY3QgeD0iNyIgeT0iMTEiIHdpZHRoPSI0NCIgaGVpZ2h0PSIyNCIgcng9IjgiIGZpbGw9IiM3YjVkZmYiLz4NCiAgPHJlY3QgeD0iMjAiIHk9IjM3IiB3aWR0aD0iNDQiIGhlaWdodD0iMjQiIHJ4PSI4IiBmaWxsPSIjN2I1ZGZmIi8+DQogIDxyZWN0IHg9IjQiIHk9IjciIHdpZHRoPSI0NCIgaGVpZ2h0PSIyNCIgcng9IjgiIGZpbGw9IiNmZmQ1YWIiIHN0cm9rZT0iIzI3MjcyZCIgc3Ryb2tlLXdpZHRoPSIzIi8+DQogIDxyZWN0IHg9IjE3IiB5PSIzMyIgd2lkdGg9IjQ0IiBoZWlnaHQ9IjI0IiByeD0iOCIgZmlsbD0iI2ZmZDVhYiIgc3Ryb2tlPSIjMjcyNzJkIiBzdHJva2Utd2lkdGg9IjMiLz4NCiAgPHJlY3QgeD0iOS41IiB5PSIxMyIgd2lkdGg9IjUuNSIgaGVpZ2h0PSIxNCIgcng9IjEuNCIgZmlsbD0iIzJjYzZmMCIvPg0KICA8cmVjdCB4PSIxNy41IiB5PSIxNiIgd2lkdGg9IjUiIGhlaWdodD0iMTEiIHJ4PSIxLjQiIGZpbGw9IiNmZmMzMzMiLz4NCiAgPHJlY3QgeD0iMjUiIHk9IjExLjUiIHdpZHRoPSI1LjUiIGhlaWdodD0iMTUuNSIgcng9IjEuNCIgZmlsbD0iIzE3Yjk3OCIvPg0KICA8cmVjdCB4PSIyMiIgeT0iMzkiIHdpZHRoPSI1LjUiIGhlaWdodD0iMTQiIHJ4PSIxLjQiIGZpbGw9IiM3YjVkZmYiLz4NCiAgPHJlY3QgeD0iMzAiIHk9IjQyIiB3aWR0aD0iNSIgaGVpZ2h0PSIxMSIgcng9IjEuNCIgZmlsbD0iI2ZmYzMzMyIvPg0KICA8cmVjdCB4PSIzNy41IiB5PSIzNy41IiB3aWR0aD0iNS41IiBoZWlnaHQ9IjE1LjUiIHJ4PSIxLjQiIGZpbGw9IiNlNjNhMzYiLz4NCiAgPHBhdGggZD0iTTU1IDMuNWwxLjYgNC40IDQuNCAxLjYtNC40IDEuNkw1NSAxNS41bC0xLjYtNC40TDQ5IDkuNWw0LjQtMS42eiIgZmlsbD0iI2ZmYzMzMyIgc3Ryb2tlPSIjMjcyNzJkIiBzdHJva2Utd2lkdGg9IjEuNCIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCIvPg0KPC9zdmc+DQo=" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
-      href="https://fonts.googleapis.com/css2?family=Inter:wght@400..900&family=JetBrains+Mono:wght@400;600&display=swap"
+      href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap"
       rel="stylesheet"
     />
-    <link rel="stylesheet" href="/src/styles.css" />
-    <link rel="stylesheet" href="/src/theme.css" />
-    <link rel="stylesheet" href="/src/themes.css" />
-    <link rel="stylesheet" href="/src/motion.css" />
+    <style>
+/* Shelf — field guide, monochrome.
+   White paper, black ink, grey for structure and emphasis. One grey band where
+   the format lives, dark note/tree cards inside it, and a black footer.
+   Instrument Serif carries the headlines, Inter the prose, JetBrains Mono the
+   labels and the code. Flat: no shadows, structure from 1px rules. */
+
+:root {
+  --canvas: #ffffff;
+  --canvas-soft: #f4f4f2;
+  --surface-card: #f7f7f6;
+  --surface-elevated: #ececeb;
+  --surface-dark: #101010;
+  --surface-dark-soft: #1a1a1a;
+  --ink: #0d0d0d;
+  --ink-2: #2b2b2b;
+  --body: #3f3f3f;
+  --muted: #5f5f5f;
+  --stone: #6f6f6f;
+  --coral: #0d0d0d;
+  --coral-bright: #5c5c5c;
+  --on-coral: #ffffff;
+  --hairline: rgba(13, 13, 13, 0.12);
+  --hairline-strong: rgba(13, 13, 13, 0.3);
+  --serif: "Instrument Serif", "Tiempos Headline", Georgia, "Times New Roman", serif;
+  --sans: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  --wrap: 1140px;
+  --ease: cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
+  scroll-padding-top: 88px;
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  margin: 0;
+  background: var(--canvas);
+  color: var(--ink);
+  font-family: var(--sans);
+  font-size: 16.5px;
+  font-weight: 400;
+  line-height: 1.6;
+  letter-spacing: -0.004em;
+  overflow-x: hidden;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+a {
+  color: var(--coral-bright);
+  text-decoration-color: rgba(13, 13, 13, 0.34);
+  text-underline-offset: 3px;
+}
+a:hover {
+  color: var(--ink);
+  text-decoration-color: var(--ink);
+}
+
+code {
+  font-family: var(--mono);
+  font-size: 0.86em;
+  color: var(--ink);
+  background: var(--canvas-soft);
+  border: 1px solid var(--hairline);
+  border-radius: 6px;
+  padding: 1px 5px;
+}
+
+/* ── chrome ─────────────────────────────────────────────────────────── */
+
+.progress {
+  position: fixed;
+  top: 0;
+  left: 0;
+  height: 2px;
+  width: 100%;
+  background: var(--coral);
+  transform: scaleX(0);
+  transform-origin: 0 50%;
+  z-index: 60;
+}
+
+.topbar {
+  position: sticky;
+  top: 0;
+  z-index: 50;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+  min-height: 64px;
+  padding: 10px clamp(18px, 4vw, 44px);
+  background: color-mix(in srgb, var(--canvas) 92%, transparent);
+  backdrop-filter: blur(10px);
+  border-bottom: 1px solid var(--hairline);
+}
+
+.brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  font-family: var(--sans);
+  font-size: 16px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  text-decoration: none;
+  white-space: nowrap;
+}
+.brand::before {
+  content: "✳";
+  color: var(--coral);
+  font-size: 15px;
+  line-height: 1;
+}
+.brand img {
+  border-radius: 6px;
+}
+.brand-sub {
+  font-family: var(--mono);
+  font-size: 10.5px;
+  font-weight: 400;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--stone);
+  padding-left: 10px;
+  border-left: 1px solid var(--hairline);
+}
+
+.nav {
+  display: flex;
+  gap: 2px;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.nav::-webkit-scrollbar {
+  display: none;
+}
+.nav a {
+  font-size: 13.5px;
+  font-weight: 500;
+  color: var(--muted);
+  text-decoration: none;
+  padding: 7px 12px;
+  border-radius: 8px;
+  white-space: nowrap;
+  transition: color 0.2s, background 0.2s;
+}
+.nav a:hover {
+  color: var(--ink);
+  background: var(--surface-card);
+}
+.nav a.is-active {
+  color: var(--ink);
+  background: var(--surface-card);
+}
+
+/* ── hero ───────────────────────────────────────────────────────────── */
+
+.hero {
+  max-width: var(--wrap);
+  margin: 0 auto;
+  padding: clamp(56px, 8vw, 96px) clamp(18px, 4vw, 44px) clamp(40px, 6vw, 72px);
+  display: grid;
+  grid-template-columns: 1.06fr 0.94fr;
+  gap: clamp(32px, 5vw, 64px);
+  align-items: center;
+}
+
+.eyebrow {
+  font-family: var(--mono);
+  font-size: 10.5px;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--muted);
+  margin: 0 0 22px;
+}
+.eyebrow::before {
+  content: "✳ ";
+  color: var(--coral);
+}
+
+h1 {
+  font-family: var(--serif);
+  font-size: clamp(44px, 6vw, 76px);
+  line-height: 0.98;
+  font-weight: 400;
+  letter-spacing: -0.006em;
+  margin: 0 0 24px;
+  color: var(--ink);
+}
+h1 em {
+  font-style: italic;
+  color: var(--coral-bright);
+}
+
+.lead {
+  font-size: 17px;
+  color: var(--ink-2);
+  max-width: 48ch;
+  margin: 0 0 14px;
+}
+.lead-2 {
+  font-size: 15.5px;
+  color: var(--muted);
+}
+.lead strong {
+  color: var(--ink);
+  font-weight: 600;
+}
+
+.cta-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin: 28px 0 20px;
+}
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-family: var(--sans);
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 1.2;
+  height: 40px;
+  padding: 0 20px;
+  border-radius: 8px;
+  border: 1px solid var(--hairline-strong);
+  background: transparent;
+  color: var(--ink);
+  text-decoration: none;
+  transition: background 0.18s, border-color 0.18s, color 0.18s;
+}
+.btn:hover {
+  background: var(--surface-card);
+  color: var(--ink);
+}
+.btn-primary {
+  background: var(--coral);
+  border-color: var(--coral);
+  color: var(--on-coral);
+}
+.btn-primary:hover {
+  background: #2e2e2e;
+  border-color: #2e2e2e;
+  color: var(--on-coral);
+}
+
+.micro {
+  font-family: var(--mono);
+  font-size: 11px;
+  color: var(--stone);
+}
+.micro a {
+  color: var(--muted);
+}
+
+/* the note artefact */
+
+.hero-art {
+  position: relative;
+  min-height: 0;
+}
+
+.note-card {
+  background: var(--surface-dark);
+  border: 1px solid var(--hairline);
+  border-radius: 12px;
+  padding: 22px 22px 20px;
+  font-family: var(--mono);
+  font-size: 12.5px;
+  line-height: 1.9;
+  color: var(--ink-2);
+}
+.note-card .spine {
+  display: none;
+}
+.note-file {
+  margin: 0 0 14px;
+  font-size: 10.5px;
+  color: var(--stone);
+  letter-spacing: 0.01em;
+  word-break: break-all;
+}
+.fm-row {
+  margin: 0;
+  color: var(--muted);
+}
+.fm-row .k {
+  color: var(--coral-bright);
+}
+.fm-row .c {
+  color: var(--stone);
+}
+.fm-row .v {
+  color: var(--ink);
+}
+.fm-row .s {
+  color: var(--ink-2);
+}
+.note-card hr {
+  border: 0;
+  border-top: 1px solid var(--hairline);
+  margin: 14px 0;
+}
+.note-card .h {
+  margin: 10px 0 4px;
+  color: var(--ink);
+  font-size: 11.5px;
+  font-weight: 500;
+}
+.body-line {
+  margin: 0 0 7px;
+  height: 6px;
+  border-radius: 3px;
+  background: rgba(255, 255, 255, 0.14);
+}
+.body-line.short {
+  width: 62%;
+}
+.note-card .link-line {
+  margin: 6px 0 0;
+  color: var(--coral-bright);
+  font-size: 11.5px;
+}
+.tui-keys {
+  margin: 18px 0 0;
+  font-size: 11px;
+  color: var(--stone);
+}
+
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 16px;
+}
+.chip {
+  font-size: 12.5px;
+  font-weight: 500;
+  padding: 4px 12px;
+  border-radius: 999px;
+  border: 1px solid var(--hairline);
+  background: var(--surface-card);
+  color: var(--muted);
+}
+
+.ticker {
+  max-width: var(--wrap);
+  margin: 0 auto;
+  padding: 14px clamp(18px, 4vw, 44px);
+  border-block: 1px solid var(--hairline);
+  font-family: var(--mono);
+  font-size: 10px;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--stone);
+  text-align: center;
+}
+
+/* ── sections ───────────────────────────────────────────────────────── */
+
+.section {
+  max-width: var(--wrap);
+  margin: 0 auto;
+  padding: clamp(56px, 8vw, 96px) clamp(18px, 4vw, 44px);
+}
+
+.sec-label {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-family: var(--mono);
+  font-size: 10.5px;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--muted);
+  margin: 0 0 18px;
+}
+.sec-label span {
+  color: var(--coral-bright);
+  border: 1px solid var(--hairline);
+  border-radius: 6px;
+  padding: 1px 7px;
+  font-weight: 500;
+}
+
+.sec-title {
+  font-family: var(--serif);
+  font-size: clamp(32px, 4.2vw, 50px);
+  line-height: 1.04;
+  letter-spacing: -0.006em;
+  font-weight: 400;
+  margin: 0 0 18px;
+  max-width: 26ch;
+  color: var(--ink);
+}
+.sec-title em {
+  font-style: italic;
+  color: var(--coral-bright);
+}
+
+.sec-body {
+  font-size: 16.5px;
+  color: var(--body);
+  max-width: 70ch;
+  margin: 0 0 34px;
+}
+.sec-body.tight {
+  margin-bottom: 22px;
+}
+.sec-body strong {
+  color: var(--ink);
+  font-weight: 600;
+}
+
+/* ── 01 cards ───────────────────────────────────────────────────────── */
+
+.grid-3 {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+  gap: 16px;
+}
+
+.card {
+  border: 1px solid var(--hairline);
+  border-radius: 12px;
+  padding: 26px;
+  background: var(--surface-card);
+  transition: background 0.2s;
+}
+.card:hover {
+  background: var(--surface-elevated);
+}
+.card-k {
+  font-family: var(--mono);
+  font-size: 10px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--coral-bright);
+  margin: 0 0 12px;
+}
+.card h3 {
+  font-family: var(--sans);
+  font-size: 18px;
+  font-weight: 500;
+  letter-spacing: -0.015em;
+  margin: 0 0 8px;
+  color: var(--ink);
+}
+.card p:last-child {
+  margin: 0;
+  color: var(--body);
+  font-size: 15px;
+}
+
+.pull {
+  margin: 40px 0 0;
+  padding: 6px 0 6px 24px;
+  border-left: 2px solid var(--coral);
+  background: none;
+  border-radius: 0;
+  font-family: var(--serif);
+  font-size: clamp(22px, 2.6vw, 28px);
+  font-weight: 500;
+  line-height: 1.3;
+  letter-spacing: -0.01em;
+  color: var(--ink);
+  max-width: 60ch;
+}
+
+/* ── 02 stepper ─────────────────────────────────────────────────────── */
+
+.stepper {
+  display: grid;
+  grid-template-columns: minmax(220px, 300px) 1fr;
+  gap: clamp(20px, 4vw, 48px);
+  align-items: start;
+}
+
+.steps {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 3px;
+  border-left: 1px solid var(--hairline);
+}
+
+.step {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  padding: 11px 14px 11px 16px;
+  margin-left: -1px;
+  background: none;
+  border: 0;
+  border-left: 2px solid transparent;
+  color: var(--muted);
+  font-family: var(--sans);
+  font-size: 14.5px;
+  text-align: left;
+  cursor: pointer;
+  border-radius: 0 8px 8px 0;
+  transition: color 0.18s, background 0.18s, border-color 0.18s;
+}
+.step:hover {
+  color: var(--ink);
+  background: var(--surface-card);
+}
+.step .n {
+  font-family: var(--mono);
+  font-size: 10.5px;
+  color: var(--stone);
+}
+.step .t {
+  font-weight: 500;
+}
+.step .a {
+  opacity: 0;
+  color: var(--coral-bright);
+  transition: opacity 0.2s;
+}
+.step.is-active {
+  color: var(--ink);
+  border-left-color: var(--coral);
+  background: var(--surface-card);
+}
+.step.is-active .n {
+  color: var(--coral-bright);
+}
+.step.is-active .a {
+  opacity: 1;
+}
+
+.panels {
+  min-height: 260px;
+  border: 1px solid var(--hairline);
+  border-radius: 12px;
+  padding: 28px;
+  background: var(--surface-card);
+}
+
+.panel {
+  display: none;
+}
+.panel.is-active {
+  display: block;
+}
+.panel-k {
+  font-family: var(--mono);
+  font-size: 10.5px;
+  letter-spacing: 0.1em;
+  color: var(--coral-bright);
+  margin: 0 0 10px;
+  word-break: break-word;
+}
+.panel h3 {
+  font-family: var(--serif);
+  font-size: clamp(22px, 2.4vw, 28px);
+  font-weight: 500;
+  letter-spacing: -0.01em;
+  margin: 0 0 10px;
+  color: var(--ink);
+}
+.panel p {
+  margin: 0 0 12px;
+  color: var(--body);
+  font-size: 15.5px;
+}
+.why {
+  display: flex;
+  gap: 12px;
+  margin: 0;
+  padding-top: 14px;
+  border-top: 1px solid var(--hairline);
+  font-size: 14px !important;
+  color: var(--muted) !important;
+}
+.why span {
+  font-family: var(--mono);
+  font-size: 9.5px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--coral-bright);
+  padding-top: 2px;
+  flex: 0 0 auto;
+}
+
+/* ── 03 the format band ─────────────────────────────────────────────── */
+
+/* The format section is printed on cream. Every inner rule reads its colour
+   from these variables, so inverting the band is just re-declaring them. */
+.band {
+  max-width: none;
+  padding: 0;
+  background: #f2f1ef;
+  color: #0d0d0d;
+  --ink: #0d0d0d;
+  --ink-2: #2b2b2b;
+  --body: #3f3f3f;
+  --muted: #5f5f5f;
+  --stone: #6f6f6f;
+  --coral: #0d0d0d;
+  --coral-bright: #5c5c5c;
+  --on-coral: #ffffff;
+  --hairline: rgba(13, 13, 13, 0.14);
+  --hairline-strong: rgba(13, 13, 13, 0.32);
+  --canvas-soft: #e9e8e6;
+  --surface-card: #fbfbfa;
+  --surface-elevated: #ffffff;
+  border-top: 1px solid var(--hairline-strong);
+  border-bottom: 1px solid var(--hairline-strong);
+}
+.band-inner {
+  max-width: var(--wrap);
+  margin: 0 auto;
+  padding: clamp(56px, 8vw, 96px) clamp(18px, 4vw, 44px);
+}
+
+/* Dark surfaces inside the cream band keep the cream ink scale, otherwise
+   their text would inherit the band's dark-on-cream colours. */
+.band code,
+.band .note,
+.band .tree,
+.note-card,
+.footer {
+  --ink: #f7f7f6;
+  --ink-2: #e4e4e4;
+  --body: #c8c8c8;
+  --muted: #ababab;
+  --stone: #a8a8a8;
+  --coral: #ffffff;
+  --coral-bright: #e8e8e8;
+  --hairline: rgba(255, 255, 255, 0.16);
+  --hairline-strong: rgba(255, 255, 255, 0.32);
+}
+
+.band code {
+  background: #141414;
+  color: var(--ink-2);
+  border-color: rgba(255, 255, 255, 0.18);
+}
+
+.rules {
+  list-style: none;
+  margin: 0 0 48px;
+  padding: 0;
+  display: grid;
+  gap: 0;
+  border-top: 1px solid var(--hairline);
+}
+.rules li {
+  display: grid;
+  grid-template-columns: 60px minmax(0, 1fr);
+  gap: 0 clamp(12px, 3vw, 30px);
+  padding: 22px 0;
+  border-bottom: 1px solid var(--hairline);
+}
+.rules .r {
+  grid-column: 1;
+  grid-row: 1 / span 2;
+  font-family: var(--mono);
+  font-size: 11.5px;
+  color: var(--coral-bright);
+  padding-top: 4px;
+}
+.rules h3 {
+  grid-column: 2;
+  font-family: var(--sans);
+  font-size: 18px;
+  font-weight: 500;
+  letter-spacing: -0.015em;
+  margin: 0 0 6px;
+  color: var(--ink);
+}
+.rules p {
+  grid-column: 2;
+  margin: 0;
+  color: var(--body);
+  font-size: 15.5px;
+  max-width: 78ch;
+}
+
+.sub-head {
+  font-family: var(--serif);
+  font-size: clamp(24px, 2.6vw, 30px);
+  font-weight: 500;
+  letter-spacing: -0.01em;
+  margin: 0 0 10px;
+  padding-top: 8px;
+  color: var(--ink);
+}
+
+/* annotated note */
+.note-demo {
+  display: grid;
+  grid-template-columns: 1.15fr 0.85fr;
+  gap: clamp(20px, 3vw, 40px);
+  margin: 0 0 48px;
+  align-items: start;
+}
+
+.note {
+  background: var(--surface-dark);
+  border: 1px solid var(--hairline);
+  border-radius: 12px;
+  padding: 18px 14px 22px;
+  font-family: var(--mono);
+  font-size: 12.5px;
+  color: var(--ink-2);
+  overflow: hidden;
+}
+.note .note-file {
+  padding: 0 8px;
+}
+.fm {
+  display: grid;
+  grid-template-columns: 96px auto 1fr;
+  gap: 0 4px;
+  width: 100%;
+  padding: 7px 9px;
+  border: 0;
+  border-left: 2px solid transparent;
+  border-radius: 0 6px 6px 0;
+  background: none;
+  font: inherit;
+  text-align: left;
+  color: var(--muted);
+  cursor: pointer;
+  transition: background 0.18s, color 0.18s, border-color 0.18s;
+}
+.fm:hover {
+  background: var(--surface-dark-soft);
+  color: var(--ink-2);
+}
+.fm .k {
+  color: var(--coral-bright);
+}
+.fm .c {
+  color: var(--stone);
+}
+.fm .v {
+  color: var(--ink);
+  word-break: break-word;
+}
+.fm .s {
+  color: var(--ink-2);
+  word-break: break-word;
+}
+.fm.is-active {
+  border-left-color: var(--coral);
+  background: var(--surface-dark-soft);
+  color: var(--ink-2);
+}
+.note hr {
+  border: 0;
+  border-top: 1px solid var(--hairline);
+  margin: 12px 8px;
+}
+.note .body-line {
+  margin: 0 8px 7px;
+  height: 6px;
+  border-radius: 3px;
+  background: rgba(255, 255, 255, 0.13);
+}
+.note .body-line.short {
+  width: 58%;
+}
+.note .body-line.h {
+  height: auto;
+  background: none;
+  color: var(--muted);
+  font-size: 11px;
+  margin-top: 10px;
+}
+
+.explain {
+  border-left: 1px solid var(--hairline);
+  padding-left: clamp(16px, 2.4vw, 28px);
+  min-height: 190px;
+}
+.ex {
+  display: none;
+}
+.ex.is-active {
+  display: block;
+}
+.ex-k {
+  font-family: var(--mono);
+  font-size: 12px;
+  color: var(--coral-bright);
+  margin: 0 0 8px;
+}
+.ex p:last-child {
+  margin: 0;
+  font-size: 15.5px;
+  color: var(--body);
+}
+
+/* tree + code */
+.tree-wrap,
+.code-wrap {
+  position: relative;
+  margin: 0 0 34px;
+}
+.tree {
+  margin: 0;
+  overflow-x: auto;
+  background: var(--surface-dark);
+  color: var(--ink-2);
+  border-radius: 12px;
+  padding: 20px;
+  font-family: var(--mono);
+  font-size: 12.5px;
+  line-height: 1.8;
+  border: 1px solid var(--hairline);
+}
+.tree span {
+  color: var(--stone);
+}
+.copy {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  font-family: var(--mono);
+  font-size: 10px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  padding: 6px 10px;
+  border-radius: 6px;
+  border: 1px solid rgba(255, 255, 255, 0.3);
+  background: rgba(255, 255, 255, 0.1);
+  color: #f2f2f2;
+  cursor: pointer;
+}
+.copy:hover {
+  background: rgba(255, 255, 255, 0.2);
+  color: #ffffff;
+}
+
+.payoff {
+  border: 1px solid var(--hairline);
+  border-radius: 12px;
+  padding: 24px;
+  background: var(--surface-card);
+}
+.payoff-k {
+  font-family: var(--mono);
+  font-size: 10px;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--coral-bright);
+  margin: 0 0 16px;
+}
+.payoff ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: 14px 30px;
+}
+.payoff li {
+  position: relative;
+  padding-left: 18px;
+  font-size: 15px;
+  color: var(--body);
+}
+.payoff li::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 0.6em;
+  width: 7px;
+  height: 7px;
+  border-radius: 2px;
+  background: var(--coral);
+}
+.payoff strong {
+  color: var(--ink);
+  font-weight: 600;
+}
+
+/* ── 04 mini cards ──────────────────────────────────────────────────── */
+
+.grid-cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+  gap: 14px;
+}
+.mini {
+  border: 1px solid var(--hairline);
+  border-radius: 12px;
+  padding: 22px;
+  background: var(--canvas-soft);
+  transition: background 0.2s;
+}
+.mini:hover {
+  background: var(--surface-card);
+}
+.mini-k {
+  font-family: var(--mono);
+  font-size: 10px;
+  letter-spacing: 0.06em;
+  color: var(--coral-bright);
+  margin: 0 0 10px;
+  word-break: break-word;
+}
+.mini h3 {
+  font-family: var(--sans);
+  font-size: 16px;
+  font-weight: 500;
+  margin: 0 0 7px;
+  color: var(--ink);
+}
+.mini p:last-child {
+  margin: 0;
+  font-size: 14.5px;
+  color: var(--muted);
+}
+
+/* ── 05 takeaways ───────────────────────────────────────────────────── */
+
+.takeaways {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  border-top: 1px solid var(--hairline);
+}
+.takeaways li {
+  display: grid;
+  grid-template-columns: 56px 1fr;
+  gap: clamp(10px, 2.5vw, 28px);
+  padding: 22px 0;
+  border-bottom: 1px solid var(--hairline);
+}
+.takeaways li:hover {
+  background: var(--canvas-soft);
+}
+.t-n {
+  font-family: var(--mono);
+  font-size: 11.5px;
+  color: var(--coral-bright);
+  padding-top: 4px;
+}
+.takeaways p {
+  margin: 0;
+  font-size: clamp(16px, 1.7vw, 18px);
+  color: var(--ink-2);
+  max-width: 72ch;
+}
+.takeaways strong {
+  color: var(--ink);
+  font-weight: 600;
+}
+
+/* ── 06 run ─────────────────────────────────────────────────────────── */
+
+.run-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: clamp(28px, 5vw, 56px);
+  align-items: start;
+}
+.band .tree {
+  margin-bottom: 12px;
+}
+.band .micro {
+  color: var(--stone);
+}
+
+.keys {
+  border: 1px solid var(--hairline);
+  border-radius: 12px;
+  padding: 22px;
+  background: var(--canvas);
+  overflow-x: auto;
+  min-width: 0;
+}
+.keys-k {
+  font-family: var(--mono);
+  font-size: 10px;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--coral-bright);
+  margin: 0 0 14px;
+}
+.keys table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13.5px;
+}
+.keys th {
+  text-align: left;
+  font-family: var(--mono);
+  font-size: 9.5px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--stone);
+  font-weight: 500;
+  padding: 0 12px 8px 0;
+  border-bottom: 1px solid var(--hairline-strong);
+}
+.keys td {
+  padding: 10px 12px 10px 0;
+  border-bottom: 1px solid var(--hairline);
+  color: var(--body);
+  vertical-align: top;
+  line-height: 1.5;
+}
+.keys tr:last-child td {
+  border-bottom: 0;
+}
+.keys code {
+  font-size: 12.5px;
+  white-space: nowrap;
+}
+.keys a {
+  color: var(--coral-bright);
+  white-space: nowrap;
+}
+.keys-note {
+  margin: 14px 0 0;
+  font-size: 13px;
+  color: var(--stone);
+}
+
+/* Long strings scroll inside their own block instead of widening the page. */
+.run-grid > *,
+.stepper > *,
+.code-wrap {
+  min-width: 0;
+}
+
+/* ── footer ─────────────────────────────────────────────────────────── */
+
+.footer {
+  padding: clamp(36px, 5vw, 56px) clamp(18px, 4vw, 44px);
+  border-top: 1px solid var(--hairline);
+  background: var(--surface-dark);
+  max-width: none;
+}
+.foot-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  max-width: var(--wrap);
+  margin: 0 auto;
+}
+.foot-row img {
+  border-radius: 5px;
+}
+.foot-row p {
+  margin: 0;
+  font-size: 14px;
+  color: var(--ink-2);
+}
+.foot-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 18px;
+  margin: 18px auto 0;
+  max-width: var(--wrap);
+  font-family: var(--mono);
+  font-size: 11px;
+  color: var(--stone);
+}
+.foot-links a {
+  color: var(--stone);
+  text-decoration: none;
+  border-bottom: 1px solid transparent;
+}
+.foot-links a:hover {
+  color: var(--ink);
+  border-bottom-color: var(--coral);
+}
+.foot-fine {
+  max-width: var(--wrap);
+  margin: 20px auto 0;
+  font-family: var(--mono);
+  font-size: 10px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--stone);
+}
+
+/* ── reveal ─────────────────────────────────────────────────────────── */
+
+.reveal {
+  opacity: 0;
+  transform: translateY(14px);
+  transition: opacity 0.55s var(--ease), transform 0.55s var(--ease);
+}
+.reveal.in {
+  opacity: 1;
+  transform: none;
+}
+
+/* ── motion ─────────────────────────────────────────────────────────── */
+/* Transform and opacity only, so the work stays on the compositor. site.js
+   adds .enter to the hero and --i to sibling groups; the rest is pure CSS,
+   and the page reads normally with JS or motion switched off. */
+
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 18px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes panelIn {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 10px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes shimmer {
+  from {
+    transform: translate3d(-120%, 0, 0);
+  }
+  to {
+    transform: translate3d(220%, 0, 0);
+  }
+}
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+@keyframes blink {
+  50% {
+    opacity: 0;
+  }
+}
+@keyframes arrowSlide {
+  50% {
+    transform: translate3d(3px, 0, 0);
+  }
+}
+
+/* Animations rather than transitions, so the hover lifts below keep their own
+   transition and the reveal still works after the entrance has finished. */
+.enter {
+  animation: rise 0.85s var(--ease) backwards;
+  animation-delay: calc(60ms + var(--i, 0) * 85ms);
+}
+
+.reveal.in {
+  animation: rise 0.55s var(--ease) backwards;
+  animation-delay: calc(var(--i, 0) * 70ms);
+}
+
+/* hover lifts */
+.card,
+.mini,
+.chip,
+.btn,
+.step,
+.copy {
+  transition: transform 0.3s var(--ease), background 0.22s var(--ease),
+    border-color 0.22s var(--ease), color 0.22s var(--ease);
+}
+.card:hover,
+.mini:hover {
+  transform: translate3d(0, -3px, 0);
+  border-color: var(--hairline-strong);
+}
+.chip:hover {
+  transform: translate3d(0, -2px, 0);
+  border-color: var(--hairline-strong);
+  color: var(--ink);
+}
+.btn:hover {
+  transform: translate3d(0, -1px, 0);
+}
+.btn:active {
+  transform: translate3d(0, -1px, 0) scale(0.99);
+}
+.step:hover {
+  transform: translate3d(2px, 0, 0);
+}
+.copy:active {
+  transform: translate3d(0, 1px, 0) scale(0.98);
+}
+.step.is-active .a {
+  animation: arrowSlide 1.9s var(--ease) infinite;
+}
+
+/* the primary button takes one pass of light */
+.btn-primary {
+  position: relative;
+  overflow: hidden;
+}
+.btn-primary::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    110deg,
+    transparent 28%,
+    rgba(255, 255, 255, 0.26) 48%,
+    transparent 70%
+  );
+  transform: translate3d(-140%, 0, 0);
+  transition: transform 0.7s var(--ease);
+  pointer-events: none;
+}
+.btn-primary:hover::after {
+  transform: translate3d(140%, 0, 0);
+}
+
+/* the mark turns over, the eyebrow asterisk drifts */
+.brand::before {
+  display: inline-block;
+  transition: transform 0.65s var(--ease);
+}
+.brand:hover::before {
+  transform: rotate(90deg);
+}
+.eyebrow::before {
+  display: inline-block;
+  margin-inline-end: 5px;
+  animation: spin 18s linear infinite;
+}
+
+/* the note card types itself: a cursor on the type field, and light passing
+   over the body it has not written yet */
+.note-card .fm-row .v::after {
+  content: "▍";
+  margin-left: 2px;
+  color: var(--muted);
+  animation: blink 1.15s steps(1, end) infinite;
+}
+.note-card .body-line,
+.note .body-line {
+  position: relative;
+  overflow: hidden;
+}
+.note-card .body-line::after,
+.note .body-line::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.22), transparent);
+  transform: translate3d(-120%, 0, 0);
+  animation: shimmer 3.6s var(--ease) infinite;
+}
+.note-card .body-line.short::after,
+.note .body-line.short::after {
+  animation-delay: 1.3s;
+}
+
+/* panels and explanations cross-fade instead of snapping */
+.panel.is-active {
+  animation: panelIn 0.42s var(--ease) both;
+}
+.ex.is-active {
+  animation: panelIn 0.34s var(--ease) both;
+}
+
+/* the pull quote's rule draws itself down */
+.pull {
+  position: relative;
+  border-left: 0;
+}
+.pull::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  width: 2px;
+  background: var(--ink);
+  transform-origin: top;
+  transition: transform 0.8s var(--ease) 0.1s;
+}
+.pull.reveal::before {
+  transform: scaleY(0);
+}
+.pull.reveal.in::before {
+  transform: scaleY(1);
+}
+
+/* rows answer the pointer */
+.rules > li {
+  transition: background 0.25s var(--ease);
+}
+.rules > li:hover {
+  background: rgba(13, 13, 13, 0.035);
+}
+.t-n {
+  transition: transform 0.3s var(--ease);
+}
+.takeaways > li:hover .t-n {
+  transform: translate3d(3px, 0, 0);
+}
+
+/* the top bar settles once the hero is behind you */
+.topbar {
+  transition: background 0.3s var(--ease), border-color 0.3s var(--ease);
+}
+.topbar.is-stuck {
+  background: rgba(255, 255, 255, 0.94);
+  border-bottom-color: var(--hairline-strong);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .enter,
+  .reveal,
+  .reveal.in {
+    opacity: 1 !important;
+    transform: none !important;
+    animation: none !important;
+    transition: none !important;
+  }
+  .pull.reveal::before {
+    transform: scaleY(1);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.001ms !important;
+    transition-duration: 0.001ms !important;
+  }
+  .reveal {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* ── responsive ─────────────────────────────────────────────────────── */
+
+@media (max-width: 900px) {
+  .hero,
+  .stepper,
+  .note-demo,
+  .run-grid {
+    grid-template-columns: 1fr;
+  }
+  .steps {
+    grid-template-columns: repeat(2, 1fr);
+    border-left: 0;
+    gap: 6px;
+  }
+  .step {
+    border: 1px solid var(--hairline);
+    border-radius: 8px;
+  }
+  .panels {
+    min-height: 0;
+  }
+  .explain {
+    border-left: 0;
+    border-top: 1px solid var(--hairline);
+    padding: 18px 0 0;
+    min-height: 0;
+  }
+  .nav {
+    max-width: 56%;
+  }
+}
+
+@media (max-width: 620px) {
+  body {
+    font-size: 16px;
+  }
+  .brand-sub {
+    display: none;
+  }
+  .nav {
+    max-width: 100%;
+    order: 2;
+    width: 100%;
+  }
+  .topbar {
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .steps {
+    grid-template-columns: 1fr;
+  }
+  .rules li,
+  .takeaways li {
+    grid-template-columns: 1fr;
+    gap: 4px;
+  }
+  .rules .r,
+  .rules h3,
+  .rules p,
+  .t-n {
+    grid-column: 1;
+    grid-row: auto;
+  }
+  .fm {
+    grid-template-columns: 84px auto 1fr;
+    font-size: 11.5px;
+  }
+  .tree {
+    font-size: 11.5px;
+    padding: 16px;
+  }
+}
+    </style>
   </head>
   <body>
-    <div id="app" class="app"></div>
-    <div id="overlay-root"></div>
-    <div id="toast-root"></div>
-    <script type="module" src="/src/app.js"></script>
+    <div class="progress" id="progress"></div>
+
+    <header class="topbar">
+      <a class="brand" href="#top">
+        <img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA2NCA2NCIgd2lkdGg9IjY0IiBoZWlnaHQ9IjY0IiByb2xlPSJpbWciIGFyaWEtbGFiZWw9IlNoZWxmIj4NCiAgPHJlY3QgeD0iNyIgeT0iMTEiIHdpZHRoPSI0NCIgaGVpZ2h0PSIyNCIgcng9IjgiIGZpbGw9IiM3YjVkZmYiLz4NCiAgPHJlY3QgeD0iMjAiIHk9IjM3IiB3aWR0aD0iNDQiIGhlaWdodD0iMjQiIHJ4PSI4IiBmaWxsPSIjN2I1ZGZmIi8+DQogIDxyZWN0IHg9IjQiIHk9IjciIHdpZHRoPSI0NCIgaGVpZ2h0PSIyNCIgcng9IjgiIGZpbGw9IiNmZmQ1YWIiIHN0cm9rZT0iIzI3MjcyZCIgc3Ryb2tlLXdpZHRoPSIzIi8+DQogIDxyZWN0IHg9IjE3IiB5PSIzMyIgd2lkdGg9IjQ0IiBoZWlnaHQ9IjI0IiByeD0iOCIgZmlsbD0iI2ZmZDVhYiIgc3Ryb2tlPSIjMjcyNzJkIiBzdHJva2Utd2lkdGg9IjMiLz4NCiAgPHJlY3QgeD0iOS41IiB5PSIxMyIgd2lkdGg9IjUuNSIgaGVpZ2h0PSIxNCIgcng9IjEuNCIgZmlsbD0iIzJjYzZmMCIvPg0KICA8cmVjdCB4PSIxNy41IiB5PSIxNiIgd2lkdGg9IjUiIGhlaWdodD0iMTEiIHJ4PSIxLjQiIGZpbGw9IiNmZmMzMzMiLz4NCiAgPHJlY3QgeD0iMjUiIHk9IjExLjUiIHdpZHRoPSI1LjUiIGhlaWdodD0iMTUuNSIgcng9IjEuNCIgZmlsbD0iIzE3Yjk3OCIvPg0KICA8cmVjdCB4PSIyMiIgeT0iMzkiIHdpZHRoPSI1LjUiIGhlaWdodD0iMTQiIHJ4PSIxLjQiIGZpbGw9IiM3YjVkZmYiLz4NCiAgPHJlY3QgeD0iMzAiIHk9IjQyIiB3aWR0aD0iNSIgaGVpZ2h0PSIxMSIgcng9IjEuNCIgZmlsbD0iI2ZmYzMzMyIvPg0KICA8cmVjdCB4PSIzNy41IiB5PSIzNy41IiB3aWR0aD0iNS41IiBoZWlnaHQ9IjE1LjUiIHJ4PSIxLjQiIGZpbGw9IiNlNjNhMzYiLz4NCiAgPHBhdGggZD0iTTU1IDMuNWwxLjYgNC40IDQuNCAxLjYtNC40IDEuNkw1NSAxNS41bC0xLjYtNC40TDQ5IDkuNWw0LjQtMS42eiIgZmlsbD0iI2ZmYzMzMyIgc3Ryb2tlPSIjMjcyNzJkIiBzdHJva2Utd2lkdGg9IjEuNCIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCIvPg0KPC9zdmc+DQo=" alt="" width="26" height="26" />
+        <span>Shelf</span>
+        <span class="brand-sub">field guide</span>
+      </a>
+      <nav class="nav" aria-label="Sections">
+        <a href="#problem">The problem</a>
+        <a href="#how">How it works</a>
+        <a href="#okf">OKF</a>
+        <a href="#concepts">Concepts</a>
+        <a href="#takeaways">Takeaways</a>
+        <a href="#run">Run it</a>
+      </nav>
+    </header>
+
+    <main id="top">
+      <!-- ─────────────────────────── hero ─────────────────────────── -->
+      <section class="hero">
+        <div class="hero-copy">
+          <p class="eyebrow">OKF v0.3 · local-first · zero dependencies</p>
+          <h1>
+            Bookmarks die.<br />
+            <em>Notes compound.</em>
+          </h1>
+          <p class="lead">
+            Shelf takes a link you saved, reads it, and writes a note you own — what it
+            is, the key points, why it matters, where you will use it. The note is a
+            typed Markdown file, so the reason you saved it outlives the tab.
+          </p>
+          <p class="lead lead-2">
+            This page is the long version: how the app works, the ideas it is built on,
+            and a clear walkthrough of <strong>OKF</strong> — the file format that makes
+            a folder of notes readable by both you and an agent.
+          </p>
+          <div class="cta-row">
+            <a class="btn btn-primary" href="#how">See how it works ↘</a>
+            <a class="btn" href="#okf">Read the OKF primer</a>
+          </div>
+          <p class="micro">
+            Code:
+            <a href="https://github.com/CodewithRaj-Hub/shelf">CodewithRaj-Hub/shelf</a>
+            · Live:
+            <a href="https://shelf-six-beta.vercel.app/">shelf-six-beta.vercel.app</a>
+          </p>
+        </div>
+
+        <div class="hero-art" aria-hidden="true">
+          <div class="note-card">
+            <span class="spine"></span>
+            <p class="note-file">Shelves/AI Engineering/2026-12-07-retrieval.md</p>
+            <p class="fm-row"><span class="k">type</span><span class="c">:</span> <span class="v">Link</span></p>
+            <p class="fm-row"><span class="k">description</span><span class="c">:</span> <span class="s">"Why retrieval beats longer context"</span></p>
+            <p class="fm-row"><span class="k">resource</span><span class="c">:</span> <span class="s">"https://…/retrieval"</span></p>
+            <p class="fm-row"><span class="k">concepts</span><span class="c">:</span> <span class="s">["retrieval", "context-windows"]</span></p>
+            <hr />
+            <p class="h">## Why it matters</p>
+            <p class="body-line"></p>
+            <p class="body-line short"></p>
+            <p class="h">## Concepts</p>
+            <p class="link-line">[Retrieval](/Knowledge/retrieval.md)</p>
+          </div>
+          <div class="chips">
+            <span class="chip">retrieval</span>
+            <span class="chip">context windows</span>
+            <span class="chip">evals</span>
+          </div>
+        </div>
+      </section>
+
+      <p class="ticker">A NOTE IS A CLAIM ABOUT A SOURCE · THE FOLDER IS THE DATABASE · NO EXPORT STEP, EVER</p>
+
+      <!-- ─────────────────────────── 01 problem ─────────────────────────── -->
+      <section class="section" id="problem">
+        <p class="sec-label"><span>01</span> The problem</p>
+        <h2 class="sec-title">The graveyard is full of <em>good intentions.</em></h2>
+        <p class="sec-body">
+          You save something because it matters today. Six weeks later it is a title in
+          a list you scroll past. Nothing about a bookmark records <em>why</em> it was
+          worth your attention — so reopening it costs the same as finding it the first
+          time.
+        </p>
+
+        <div class="grid-3">
+          <article class="card">
+            <p class="card-k">01 / Capture</p>
+            <h3>The save is easy</h3>
+            <p>
+              A bookmark is one click. That is why you have hundreds, and why almost none
+              of them are read twice.
+            </p>
+          </article>
+          <article class="card">
+            <p class="card-k">02 / Decay</p>
+            <h3>The context evaporates</h3>
+            <p>
+              The thread, the reason, the colleague who sent it — none of it is in the
+              URL. What is left is a link and a guess.
+            </p>
+          </article>
+          <article class="card">
+            <p class="card-k">03 / Shelf</p>
+            <h3>The note is the point</h3>
+            <p>
+              Write the summary at save time, link it to the ideas it shares with older
+              notes, and the link has a reason to be reopened.
+            </p>
+          </article>
+        </div>
+
+        <blockquote class="pull">
+          The unit of value is not the link. It is the note that says what the link was
+          for.
+        </blockquote>
+      </section>
+
+      <!-- ─────────────────────────── 02 how ─────────────────────────── -->
+      <section class="section" id="how">
+        <p class="sec-label"><span>02</span> How it works</p>
+        <h2 class="sec-title">One paste. <em>Seven steps.</em></h2>
+        <p class="sec-body">
+          Pick a step to see what the code actually does. Every step is a file in the
+          repository — nothing here is a mock-up.
+        </p>
+
+        <div class="stepper">
+          <ol class="steps" role="tablist" aria-label="Pipeline steps">
+            <li>
+              <button class="step is-active" data-step="0" role="tab" aria-selected="true">
+                <span class="n">01</span><span class="t">Capture</span><span class="a">→</span>
+              </button>
+            </li>
+            <li>
+              <button class="step" data-step="1" role="tab" aria-selected="false">
+                <span class="n">02</span><span class="t">Fetch</span><span class="a">→</span>
+              </button>
+            </li>
+            <li>
+              <button class="step" data-step="2" role="tab" aria-selected="false">
+                <span class="n">03</span><span class="t">Read</span><span class="a">→</span>
+              </button>
+            </li>
+            <li>
+              <button class="step" data-step="3" role="tab" aria-selected="false">
+                <span class="n">04</span><span class="t">Write</span><span class="a">→</span>
+              </button>
+            </li>
+            <li>
+              <button class="step" data-step="4" role="tab" aria-selected="false">
+                <span class="n">05</span><span class="t">Link</span><span class="a">→</span>
+              </button>
+            </li>
+            <li>
+              <button class="step" data-step="5" role="tab" aria-selected="false">
+                <span class="n">06</span><span class="t">Compute</span><span class="a">→</span>
+              </button>
+            </li>
+            <li>
+              <button class="step" data-step="6" role="tab" aria-selected="false">
+                <span class="n">07</span><span class="t">Resurface</span><span class="a">↻</span>
+              </button>
+            </li>
+          </ol>
+
+          <div class="panels">
+            <article class="panel is-active" data-panel="0">
+              <p class="panel-k">src/app.js · capture box</p>
+              <h3>You paste a URL and pick a shelf</h3>
+              <p>
+                LinkedIn posts, GitHub repos, arXiv papers, articles and YouTube links all
+                arrive the same way. The model suggests a shelf; you can override it, or
+                leave the note in the inbox.
+              </p>
+              <p class="why">
+                <span>Why</span> One input shape keeps the pipeline identical for every
+                source, so adding a site is a parsing concern, not a new workflow.
+              </p>
+            </article>
+
+            <article class="panel" data-panel="1">
+              <p class="panel-k">server/net.mjs</p>
+              <h3>The server fetches the page itself</h3>
+              <p>
+                Requests go out from Node, honouring <code>SHELF_PROXY</code> or the
+                Windows PAC configuration when you are behind a corporate proxy.
+                Private and loopback addresses are refused, so a saved link cannot be
+                used to probe your own network.
+              </p>
+              <p class="why">
+                <span>Why</span> A server-side fetch sees the article instead of a
+                paywall-shaped shadow of it, and it keeps the browser out of
+                cross-origin trouble.
+              </p>
+            </article>
+
+            <article class="panel" data-panel="2">
+              <p class="panel-k">server/ai.mjs · server/providers.mjs</p>
+              <h3>A model reads it into a fixed shape</h3>
+              <p>
+                The model returns structured fields, not prose: what it is, key points,
+                why it matters, where it will be useful, tags, concepts, a suggested
+                shelf. One of four providers answers — OpenRouter, OpenAI, Anthropic or
+                xAI — with your own key.
+              </p>
+              <p class="why">
+                <span>Why</span> Asking for fields instead of an essay is what makes the
+                result writable, filterable and comparable across a thousand notes.
+              </p>
+            </article>
+
+            <article class="panel" data-panel="3">
+              <p class="panel-k">server/markdown.mjs</p>
+              <h3>The note is written as an OKF document</h3>
+              <p>
+                YAML frontmatter carries the machine-readable facts; the body has fixed
+                headings — <code>What it is</code>, <code>Key points</code>,
+                <code>Why it matters</code>, <code>Where this will be useful</code>,
+                <code>Concepts</code>, <code>Connections</code>, <code>My note</code>.
+              </p>
+              <p class="why">
+                <span>Why</span> Fixed headings mean a diff between two versions is
+                meaningful, and a grep across the folder returns the same section every
+                time.
+              </p>
+            </article>
+
+            <article class="panel" data-panel="4">
+              <p class="panel-k">server/okf.mjs</p>
+              <h3>Each concept becomes a real file</h3>
+              <p>
+                A concept is not a tag in a database row. It is a page at
+                <code>/Knowledge/&lt;id&gt;.md</code>, and every note that mentions it links
+                there with a bundle-absolute path, alongside related concepts and working
+                notes.
+              </p>
+              <p class="why">
+                <span>Why</span> Backlinks, indexes and graph structure all fall out of
+                the filesystem. There is no index to rebuild after a crash.
+              </p>
+            </article>
+
+            <article class="panel" data-panel="5">
+              <p class="panel-k">server/knowledge.mjs</p>
+              <h3>Themes are computed, not stored</h3>
+              <p>
+                Concepts that appear in the same note form weighted co-occurrence edges.
+                Label propagation turns those edges into theme clusters, which are read
+                back as observations: the dominant theme, a bridge between two themes,
+                concepts resting on a single link, dormant threads.
+              </p>
+              <p class="why">
+                <span>Why</span> The graph is deterministic — the same library always
+                produces the same clusters — so it can be recomputed on demand and never
+                needs a migration.
+              </p>
+            </article>
+
+            <article class="panel" data-panel="6">
+              <p class="panel-k">server/wrapup.mjs</p>
+              <h3>The review brings the forgotten back</h3>
+              <p>
+                Weekly and monthly wrapups report what you saved, what connects to older
+                notes, what has been sitting unopened, and what to do next. Saving one
+                writes <code>Wrapups/&lt;id&gt;.md</code> — another typed OKF document.
+              </p>
+              <p class="why">
+                <span>Why</span> Reopening a link is tracked in
+                <code>.data/activity.json</code>, outside the notes. Usage is a fact about
+                the reader, not about the article.
+              </p>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <!-- ─────────────────────────── 03 OKF ─────────────────────────── -->
+      <section class="section band" id="okf">
+        <div class="band-inner">
+          <p class="sec-label"><span>03</span> The format</p>
+          <h2 class="sec-title">OKF, in <em>five rules.</em></h2>
+          <p class="sec-body">
+            <strong>OKF — Open Knowledge Format</strong> — is a small convention for
+            knowledge bundles: a folder of Markdown documents with YAML frontmatter.
+            Shelf writes OKF <strong>v0.3</strong>. The whole format fits in five rules,
+            and together they are what make a folder readable by a person, by
+            <code>grep</code>, and by an agent without any conversion step.
+          </p>
+
+          <ol class="rules">
+            <li>
+              <span class="r">01</span>
+              <h3>Every document declares a type</h3>
+              <p>
+                <code>type</code> is the only required field. It says what a document is:
+                <code>Link</code>, <code>Concept</code>, <code>Review</code>,
+                <code>Shelf</code>, <code>Knowledge Bundle</code>. Everything else the
+                format leaves to you.
+              </p>
+            </li>
+            <li>
+              <span class="r">02</span>
+              <h3>Frontmatter for machines, body for people</h3>
+              <p>
+                Both live in one file, so there is no second store to sync and no drift
+                between the “data” and the “document”.
+              </p>
+            </li>
+            <li>
+              <span class="r">03</span>
+              <h3>Folders are the schema</h3>
+              <p>
+                <code>Knowledge/</code> holds concepts, <code>Wrapups/</code> holds
+                reviews, <code>Shelves/</code> holds links. Position plus type is the
+                model — no tables, no migrations.
+              </p>
+            </li>
+            <li>
+              <span class="r">04</span>
+              <h3>Links are bundle-absolute</h3>
+              <p>
+                <code>/Knowledge/retrieval.md</code>, never <code>../../</code>. The
+                bundle is a unit: move the folder, sync it, zip it, and links still
+                resolve.
+              </p>
+            </li>
+            <li>
+              <span class="r">05</span>
+              <h3>Indexes give you progressive disclosure</h3>
+              <p>
+                <code>index.md</code> lists children with a one-line description each.
+                A reader — human or model — can decide what to open without opening
+                everything.
+              </p>
+            </li>
+          </ol>
+
+          <h3 class="sub-head">Anatomy of one note</h3>
+          <p class="sec-body tight">
+            Click a field to see why it exists. Every row below is a real line from a
+            note Shelf writes.
+          </p>
+
+          <div class="note-demo">
+            <div class="note" role="tablist" aria-label="Frontmatter fields">
+              <p class="note-file">Shelves/AI Engineering/2026-12-07-retrieval.md</p>
+              <button class="fm" data-field="type" role="tab" aria-selected="true">
+                <span class="k">type</span><span class="c">:</span><span class="v">Link</span>
+              </button>
+              <button class="fm" data-field="title" role="tab" aria-selected="false">
+                <span class="k">title</span><span class="c">:</span><span class="s">"Why retrieval beats longer context"</span>
+              </button>
+              <button class="fm" data-field="description" role="tab" aria-selected="false">
+                <span class="k">description</span><span class="c">:</span><span class="s">"Long context helps until it doesn't; retrieval stays cheap."</span>
+              </button>
+              <button class="fm" data-field="resource" role="tab" aria-selected="false">
+                <span class="k">resource</span><span class="c">:</span><span class="s">"https://example.com/retrieval"</span>
+              </button>
+              <button class="fm" data-field="timestamp" role="tab" aria-selected="false">
+                <span class="k">timestamp</span><span class="c">:</span><span class="v">2026-12-07T09:14:02.118Z</span>
+              </button>
+              <button class="fm" data-field="concepts" role="tab" aria-selected="false">
+                <span class="k">concepts</span><span class="c">:</span><span class="s">["retrieval", "context-windows"]</span>
+              </button>
+              <button class="fm" data-field="source" role="tab" aria-selected="false">
+                <span class="k">source</span><span class="c">:</span><span class="v">Article</span>
+              </button>
+              <hr />
+              <p class="body-line h">## What it is</p>
+              <p class="body-line"></p>
+              <p class="body-line h">## Key points</p>
+              <p class="body-line short"></p>
+              <p class="body-line h">## My note</p>
+            </div>
+
+            <div class="explain">
+              <div class="ex is-active" data-explain="type">
+                <p class="ex-k">type: Link</p>
+                <p>
+                  The one required field. It tells every consumer what this file is, so a
+                  folder of four hundred notes can be sorted by kind before anything is
+                  opened. Change the type and the same document becomes a concept page or
+                  a review.
+                </p>
+              </div>
+              <div class="ex" data-explain="title">
+                <p class="ex-k">title</p>
+                <p>
+                  The human label. It appears in shelf listings, index entries and graph
+                  nodes — anywhere the file name would be too literal.
+                </p>
+              </div>
+              <div class="ex" data-explain="description">
+                <p class="ex-k">description</p>
+                <p>
+                  Always one sentence. This is what <code>index.md</code> shows instead of
+                  the whole note: progressive disclosure at the file level, so an agent can
+                  triage forty links by reading forty lines.
+                </p>
+              </div>
+              <div class="ex" data-explain="resource">
+                <p class="ex-k">resource</p>
+                <p>
+                  The URL the note came from. It turns the note into a re-checkable claim
+                  about a source, rather than an opinion floating free of one.
+                </p>
+              </div>
+              <div class="ex" data-explain="timestamp">
+                <p class="ex-k">timestamp</p>
+                <p>
+                  When it entered the shelf. Every ordering decision, every “dormant
+                  thread” observation and the weekly review read this field.
+                </p>
+              </div>
+              <div class="ex" data-explain="concepts">
+                <p class="ex-k">concepts</p>
+                <p>
+                  An array of concept ids — the only join table in the system, and it is
+                  plain text. Each id resolves to a page at
+                  <code>/Knowledge/&lt;id&gt;.md</code>, which is how a link between two
+                  notes becomes a link in a graph.
+                </p>
+              </div>
+              <div class="ex" data-explain="source">
+                <p class="ex-k">source</p>
+                <p>
+                  Where it came from — article, repo, paper, video, post. Cheap to record
+                  at write time, and it drives the colours and counts in the knowledge
+                  view.
+                </p>
+              </div>
+            </div>
+          </div>
+
+          <h3 class="sub-head">The bundle on disk</h3>
+          <div class="tree-wrap">
+            <pre class="tree"><code>BookShelf/
+├── index.md                    <span>type: Knowledge Bundle — the entry point</span>
+├── log.md                      <span>append-only change history, one block per day</span>
+├── Knowledge/
+│   ├── index.md                <span>themes → concept links (no frontmatter, per spec)</span>
+│   └── retrieval.md            <span>type: Concept — links, related, working notes</span>
+├── Wrapups/
+│   └── 2026-W49.md             <span>type: Review</span>
+├── Shelves/
+│   └── AI Engineering/
+│       ├── _shelf.md           <span>type: Shelf</span>
+│       └── 2026-12-07-....md   <span>type: Link</span>
+└── Inbox/                      <span>unfiled links</span></code></pre>
+            <button class="copy" data-copy aria-label="Copy the tree">copy</button>
+          </div>
+
+          <div class="payoff">
+            <p class="payoff-k">What the format buys you</p>
+            <ul>
+              <li>
+                <strong>You can leave.</strong> The folder opens in Obsidian, VS Code or
+                <code>less</code>. Deleting the app deletes nothing you care about.
+              </li>
+              <li>
+                <strong>An agent can navigate it.</strong> Read the root index, follow a
+                concept page, quote a note with its source — no tooling required.
+              </li>
+              <li>
+                <strong>Review is a diff.</strong> Fixed headings and stable types mean
+                changes are readable, and a review is just a comparison over time.
+              </li>
+              <li>
+                <strong>Nothing needs a migration.</strong> Adding a field is a text edit;
+                adding a document type is a new <code>type</code> value.
+              </li>
+            </ul>
+          </div>
+        </div>
+      </section>
+
+      <!-- ─────────────────────────── 04 concepts ─────────────────────────── -->
+      <section class="section" id="concepts">
+        <p class="sec-label"><span>04</span> Core concepts</p>
+        <h2 class="sec-title">The ideas <em>under the hood.</em></h2>
+        <p class="sec-body">
+          Each card names a decision and the file where it lives. These are the parts
+          worth copying into your own project.
+        </p>
+
+        <div class="grid-cards">
+          <article class="mini">
+            <p class="mini-k">server/markdown.mjs</p>
+            <h3>Files are the API</h3>
+            <p>
+              The note builder is the contract. Change the app, and the notes you already
+              wrote still parse.
+            </p>
+          </article>
+          <article class="mini">
+            <p class="mini-k">api/index.js</p>
+            <h3>One handler, two runtimes</h3>
+            <p>
+              The Vercel function re-exports the same <code>handler</code> that
+              <code>node server.mjs</code> uses, so local and deployed cannot drift.
+            </p>
+          </article>
+          <article class="mini">
+            <p class="mini-k">package.json</p>
+            <h3>Zero dependencies</h3>
+            <p>
+              Node 18 or newer, nothing else. Clone and run — which also means a deploy
+              is a copy, not a build.
+            </p>
+          </article>
+          <article class="mini">
+            <p class="mini-k">server/google.mjs</p>
+            <h3>Least privilege by scope</h3>
+            <p>
+              <code>drive.file</code> and <code>drive.appdata</code> only: Shelf sees the
+              folder it created, never the rest of your Drive.
+            </p>
+          </article>
+          <article class="mini">
+            <p class="mini-k">.data/keys.json · server/keyvault.mjs</p>
+            <h3>Secrets stay out of notes</h3>
+            <p>
+              Keys live in <code>.data/keys.json</code>, in a sealed cookie on serverless,
+              or AES-GCM encrypted in the Drive app data folder. Never in the vault.
+            </p>
+          </article>
+          <article class="mini">
+            <p class="mini-k">server/knowledge.mjs</p>
+            <h3>Deterministic graph</h3>
+            <p>
+              No model in the knowledge layer. The same library always yields the same
+              clusters, so results are reproducible.
+            </p>
+          </article>
+          <article class="mini">
+            <p class="mini-k">server/activity.mjs</p>
+            <h3>Compute, don’t store</h3>
+            <p>
+              Themes, edges and counts are derived on demand. The only persisted fact is
+              which links you reopened.
+            </p>
+          </article>
+          <article class="mini">
+            <p class="mini-k">server/env.mjs · session.mjs</p>
+            <h3>Degrade by environment</h3>
+            <p>
+              Local disk and file sessions locally; Drive and sealed-cookie sessions when
+              serverless. Same code path, different substrate.
+            </p>
+          </article>
+          <article class="mini">
+            <p class="mini-k">server/net.mjs</p>
+            <h3>Real networks included</h3>
+            <p>
+              Proxy and PAC detection for corporate machines, with a guard that refuses
+              loopback and private addresses.
+            </p>
+          </article>
+        </div>
+      </section>
+
+      <!-- ─────────────────────────── 05 takeaways ─────────────────────────── -->
+      <section class="section" id="takeaways">
+        <p class="sec-label"><span>05</span> Takeaways</p>
+        <h2 class="sec-title">What to steal <em>for your own build.</em></h2>
+
+        <ol class="takeaways">
+          <li>
+            <span class="t-n">01</span>
+            <p>
+              <strong>A file format outlives your app.</strong> Pick the format first and
+              the interface becomes replaceable.
+            </p>
+          </li>
+          <li>
+            <span class="t-n">02</span>
+            <p>
+              <strong>Frontmatter is the database you already have.</strong> Typed YAML at
+              the top of a file replaces a surprising number of tables.
+            </p>
+          </li>
+          <li>
+            <span class="t-n">03</span>
+            <p>
+              <strong>Indexes are how agents navigate.</strong> A one-line description per
+              child is worth more than a bigger context window.
+            </p>
+          </li>
+          <li>
+            <span class="t-n">04</span>
+            <p>
+              <strong>Typed documents beat migrations.</strong> A new <code>type</code> is
+              a feature; a schema change is an incident.
+            </p>
+          </li>
+          <li>
+            <span class="t-n">05</span>
+            <p>
+              <strong>Store the evidence, compute the conclusions.</strong> Keep the note
+              and the source; derive themes, counts and clusters on demand.
+            </p>
+          </li>
+          <li>
+            <span class="t-n">06</span>
+            <p>
+              <strong>Least privilege is a scope string you can defend.</strong> Request
+              the narrowest access that still does the job, and say so in the privacy
+              policy.
+            </p>
+          </li>
+          <li>
+            <span class="t-n">07</span>
+            <p>
+              <strong>Zero dependencies is a deployment strategy.</strong> Fewer moving
+              parts is a feature you can measure in minutes saved.
+            </p>
+          </li>
+        </ol>
+      </section>
+
+      <!-- ─────────────────────────── 06 run ─────────────────────────── -->
+      <section class="section band" id="run">
+        <div class="band-inner run-grid">
+          <div>
+            <p class="sec-label"><span>06</span> Run it</p>
+            <h2 class="sec-title">Three commands, <em>one key.</em></h2>
+            <p class="sec-body">
+              The only thing you must supply is one model API key. Google Drive is
+              optional, and a local folder needs no account at all.
+            </p>
+            <div class="code-wrap">
+              <pre class="tree"><code>git clone https://github.com/CodewithRaj-Hub/shelf.git
+cd shelf
+cp .env.example .env   <span># add one model key</span>
+npm start              <span># → http://localhost:5180</span></code></pre>
+              <button class="copy" data-copy aria-label="Copy the commands">copy</button>
+            </div>
+            <p class="micro">
+              Node 18+ · no <code>npm install</code> · open <code>localhost</code>, not
+              <code>127.0.0.1</code>, so the session cookie matches the redirect URI.
+            </p>
+          </div>
+
+          <div class="keys">
+            <p class="keys-k">Where the keys come from</p>
+            <table>
+              <thead>
+                <tr>
+                  <th>Needed for</th>
+                  <th>Variable</th>
+                  <th>Get it</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td>AI, required (any one)</td>
+                  <td><code>OPENROUTER_API_KEY</code></td>
+                  <td><a href="https://openrouter.ai/keys">openrouter.ai/keys</a></td>
+                </tr>
+                <tr>
+                  <td>AI, alternative</td>
+                  <td><code>OPENAI_API_KEY</code></td>
+                  <td><a href="https://platform.openai.com/api-keys">platform.openai.com</a></td>
+                </tr>
+                <tr>
+                  <td>AI, alternative</td>
+                  <td><code>ANTHROPIC_API_KEY</code></td>
+                  <td><a href="https://console.anthropic.com/settings/keys">console.anthropic.com</a></td>
+                </tr>
+                <tr>
+                  <td>AI, alternative</td>
+                  <td><code>XAI_API_KEY</code></td>
+                  <td><a href="https://console.x.ai">console.x.ai</a></td>
+                </tr>
+                <tr>
+                  <td>Drive mode, optional</td>
+                  <td><code>GOOGLE_CLIENT_ID</code><br /><code>GOOGLE_CLIENT_SECRET</code></td>
+                  <td><a href="https://console.cloud.google.com/">Google Cloud Console</a></td>
+                </tr>
+              </tbody>
+            </table>
+            <p class="keys-note">
+              Step-by-step Google setup, including the exact redirect URI, is in the
+              <a href="https://github.com/CodewithRaj-Hub/shelf#readme">README</a>.
+            </p>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="footer">
+      <div class="foot-row">
+        <img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA2NCA2NCIgd2lkdGg9IjY0IiBoZWlnaHQ9IjY0IiByb2xlPSJpbWciIGFyaWEtbGFiZWw9IlNoZWxmIj4NCiAgPHJlY3QgeD0iNyIgeT0iMTEiIHdpZHRoPSI0NCIgaGVpZ2h0PSIyNCIgcng9IjgiIGZpbGw9IiM3YjVkZmYiLz4NCiAgPHJlY3QgeD0iMjAiIHk9IjM3IiB3aWR0aD0iNDQiIGhlaWdodD0iMjQiIHJ4PSI4IiBmaWxsPSIjN2I1ZGZmIi8+DQogIDxyZWN0IHg9IjQiIHk9IjciIHdpZHRoPSI0NCIgaGVpZ2h0PSIyNCIgcng9IjgiIGZpbGw9IiNmZmQ1YWIiIHN0cm9rZT0iIzI3MjcyZCIgc3Ryb2tlLXdpZHRoPSIzIi8+DQogIDxyZWN0IHg9IjE3IiB5PSIzMyIgd2lkdGg9IjQ0IiBoZWlnaHQ9IjI0IiByeD0iOCIgZmlsbD0iI2ZmZDVhYiIgc3Ryb2tlPSIjMjcyNzJkIiBzdHJva2Utd2lkdGg9IjMiLz4NCiAgPHJlY3QgeD0iOS41IiB5PSIxMyIgd2lkdGg9IjUuNSIgaGVpZ2h0PSIxNCIgcng9IjEuNCIgZmlsbD0iIzJjYzZmMCIvPg0KICA8cmVjdCB4PSIxNy41IiB5PSIxNiIgd2lkdGg9IjUiIGhlaWdodD0iMTEiIHJ4PSIxLjQiIGZpbGw9IiNmZmMzMzMiLz4NCiAgPHJlY3QgeD0iMjUiIHk9IjExLjUiIHdpZHRoPSI1LjUiIGhlaWdodD0iMTUuNSIgcng9IjEuNCIgZmlsbD0iIzE3Yjk3OCIvPg0KICA8cmVjdCB4PSIyMiIgeT0iMzkiIHdpZHRoPSI1LjUiIGhlaWdodD0iMTQiIHJ4PSIxLjQiIGZpbGw9IiM3YjVkZmYiLz4NCiAgPHJlY3QgeD0iMzAiIHk9IjQyIiB3aWR0aD0iNSIgaGVpZ2h0PSIxMSIgcng9IjEuNCIgZmlsbD0iI2ZmYzMzMyIvPg0KICA8cmVjdCB4PSIzNy41IiB5PSIzNy41IiB3aWR0aD0iNS41IiBoZWlnaHQ9IjE1LjUiIHJ4PSIxLjQiIGZpbGw9IiNlNjNhMzYiLz4NCiAgPHBhdGggZD0iTTU1IDMuNWwxLjYgNC40IDQuNCAxLjYtNC40IDEuNkw1NSAxNS41bC0xLjYtNC40TDQ5IDkuNWw0LjQtMS42eiIgZmlsbD0iI2ZmYzMzMyIgc3Ryb2tlPSIjMjcyNzJkIiBzdHJva2Utd2lkdGg9IjEuNCIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCIvPg0KPC9zdmc+DQo=" alt="" width="22" height="22" />
+        <p>
+          <strong>Shelf</strong> — a field guide to notes that outlive the bookmark.
+        </p>
+      </div>
+      <p class="foot-links">
+        <a href="https://github.com/CodewithRaj-Hub/shelf">Source</a>
+        <a href="https://github.com/CodewithRaj-Hub/shelf/blob/main/docs/self-hosting.md">Self-hosting guide</a>
+        <a href="https://shelf-six-beta.vercel.app/">Live app</a>
+        <a href="https://github.com/CodewithRaj-Hub/shelf/blob/main/LICENSE">MIT</a>
+      </p>
+      <p class="foot-fine">
+        OKF v0.3 · Markdown + YAML frontmatter · built by Rajkumar Karuppaiya
+      </p>
+    </footer>
+
+    <script>
+// Progressive enhancement only: the page reads fine with JavaScript off.
+(() => {
+  const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  // Entrance choreography. The page reads the same without it: these classes
+  // only exist once JS has decided that motion is welcome.
+  if (!reduced) {
+    const hero = document.querySelector(".hero");
+    hero
+      ?.querySelectorAll(".eyebrow, h1, .lead, .lead-2, .cta-row, .micro, .note-card, .chip")
+      .forEach((el, i) => {
+        el.style.setProperty("--i", i);
+        el.classList.add("enter");
+      });
+  }
+
+  // A tighter top bar once the hero is behind you.
+  const topbar = document.querySelector(".topbar");
+  if (topbar) {
+    const settle = () => topbar.classList.toggle("is-stuck", window.scrollY > 12);
+    window.addEventListener("scroll", settle, { passive: true });
+    settle();
+  }
+
+  // Reading progress.
+  const bar = document.getElementById("progress");
+  const paint = () => {
+    const doc = document.documentElement;
+    const max = doc.scrollHeight - doc.clientHeight;
+    bar.style.transform = `scaleX(${max > 0 ? doc.scrollTop / max : 0})`;
+  };
+  window.addEventListener("scroll", paint, { passive: true });
+  window.addEventListener("resize", paint);
+  paint();
+
+  // Active nav item.
+  const links = [...document.querySelectorAll(".nav a")];
+  const sections = links
+    .map((link) => document.querySelector(link.getAttribute("href")))
+    .filter(Boolean);
+
+  if ("IntersectionObserver" in window && sections.length) {
+    const watcher = new IntersectionObserver(
+      (entries) => {
+        for (const entry of entries) {
+          if (!entry.isIntersecting) continue;
+          const id = `#${entry.target.id}`;
+          links.forEach((link) =>
+            link.classList.toggle("is-active", link.getAttribute("href") === id)
+          );
+        }
+      },
+      { rootMargin: "-45% 0px -50% 0px" }
+    );
+    sections.forEach((section) => watcher.observe(section));
+  }
+
+  // Pipeline stepper.
+  const steps = [...document.querySelectorAll(".step")];
+  const panels = [...document.querySelectorAll(".panel")];
+
+  const pickStep = (index) => {
+    steps.forEach((button, i) => {
+      const on = i === index;
+      button.classList.toggle("is-active", on);
+      button.setAttribute("aria-selected", String(on));
+    });
+    panels.forEach((panel, i) => panel.classList.toggle("is-active", i === index));
+  };
+
+  steps.forEach((button, index) => {
+    button.addEventListener("click", () => pickStep(index));
+    button.addEventListener("keydown", (event) => {
+      const back = event.key === "ArrowUp" || event.key === "ArrowLeft";
+      const fwd = event.key === "ArrowDown" || event.key === "ArrowRight";
+      if (!back && !fwd) return;
+      event.preventDefault();
+      const next = (index + (fwd ? 1 : -1) + steps.length) % steps.length;
+      pickStep(next);
+      steps[next].focus();
+    });
+  });
+
+  // Annotated note fields.
+  const fields = [...document.querySelectorAll(".fm")];
+  const notes = [...document.querySelectorAll(".ex")];
+
+  const pickField = (name) => {
+    fields.forEach((button) => {
+      const on = button.dataset.field === name;
+      button.classList.toggle("is-active", on);
+      button.setAttribute("aria-selected", String(on));
+    });
+    notes.forEach((note) => note.classList.toggle("is-active", note.dataset.explain === name));
+  };
+
+  fields.forEach((button) => {
+    button.addEventListener("click", () => pickField(button.dataset.field));
+  });
+
+  // Copy buttons.
+  document.querySelectorAll("[data-copy]").forEach((button) => {
+    button.addEventListener("click", async () => {
+      const wrap = button.closest(".tree-wrap, .code-wrap");
+      const code = wrap?.querySelector("code");
+      if (!code || !navigator.clipboard) return;
+      try {
+        await navigator.clipboard.writeText(code.innerText);
+        const label = button.textContent;
+        button.textContent = "copied";
+        setTimeout(() => {
+          button.textContent = label;
+        }, 1400);
+      } catch {
+        /* clipboard blocked — the text is still selectable */
+      }
+    });
+  });
+
+  // Entrance reveals.
+  const targets = document.querySelectorAll(
+    ".card, .mini, .rules > li, .takeaways > li, .stepper, .note-demo, .payoff, .pull, .keys, .tree-wrap"
+  );
+
+  if (reduced || !("IntersectionObserver" in window)) {
+    targets.forEach((el) => el.classList.add("in"));
+    return;
+  }
+
+  const revealer = new IntersectionObserver(
+    (entries) => {
+      entries.forEach((entry) => {
+        if (!entry.isIntersecting) return;
+        entry.target.classList.add("in");
+        revealer.unobserve(entry.target);
+      });
+    },
+    { rootMargin: "0px 0px -8% 0px", threshold: 0.08 }
+  );
+
+  // Neighbours arrive in sequence rather than all at once.
+  const sequenced = ".card, .mini, .rules > li, .takeaways > li";
+  targets.forEach((el) => {
+    if (el.matches(sequenced)) {
+      const index = [...el.parentElement.children].indexOf(el);
+      el.style.setProperty("--i", Math.min(index, 6));
+    }
+    el.classList.add("reveal");
+    revealer.observe(el);
+  });
+})();
+    </script>
   </body>
 </html>

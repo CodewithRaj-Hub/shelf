@@ -220,6 +220,62 @@ const THEMES = [
     swatches: ["#fdf3dd", "#fffaf0", "#23202a", "#6f52e0", "#fc6c7c"],
     chrome: "#fdf3dd",
   },
+  {
+    id: "citrus",
+    name: "Citrus Zest",
+    tone: "Light",
+    blurb: "Leaf canvas, lime spark, deep forest ink.",
+    swatches: ["#f4f7ea", "#ffffff", "#15210f", "#3f8a20", "#b6e34a"],
+    chrome: "#f4f7ea",
+  },
+  {
+    id: "tide",
+    name: "Deep Tide",
+    tone: "Dark",
+    blurb: "Abyssal teal, bright aqua, quiet marine calm.",
+    swatches: ["#05181c", "#0a2429", "#e9fbf7", "#2dd4bf", "#22d3ee"],
+    chrome: "#05181c",
+  },
+  {
+    id: "cherry",
+    name: "Cherry Soda",
+    tone: "Light",
+    blurb: "Blush paper, cherry accent, dark plum type.",
+    swatches: ["#fff1f4", "#ffffff", "#2a1018", "#d81b53", "#f27ba6"],
+    chrome: "#fff1f4",
+  },
+  {
+    id: "solar",
+    name: "Solar Flare",
+    tone: "Light",
+    blurb: "Apricot wash, burnt orange, espresso ink.",
+    swatches: ["#fdf4e9", "#fffdf9", "#231407", "#c2410c", "#efb63c"],
+    chrome: "#fdf4e9",
+  },
+  {
+    id: "mocha",
+    name: "Mocha Nocturne",
+    tone: "Dark",
+    blurb: "Espresso canvas, caramel glow, cream type.",
+    swatches: ["#17110d", "#221a14", "#f7efe5", "#e0a458", "#8b7764"],
+    chrome: "#17110d",
+  },
+  {
+    id: "blueprint",
+    name: "Blueprint",
+    tone: "Light",
+    blurb: "Drafting-paper blue, navy ink, electric accent.",
+    swatches: ["#eef3fb", "#ffffff", "#0b2038", "#1b5cff", "#37b6cf"],
+    chrome: "#eef3fb",
+  },
+  {
+    id: "voltage",
+    name: "Voltage",
+    tone: "Dark",
+    blurb: "Graphite black with an electric-lime spark.",
+    swatches: ["#0a0b0a", "#141614", "#f2f6ee", "#c8f751", "#96a291"],
+    chrome: "#0a0b0a",
+  },
 ];
 
 const THEME_KEY = "shelf.theme";
@@ -270,6 +326,12 @@ function applyTheme(id) {
     }
   }
   if (!crossFade) commit();
+  // The profile copy is what survives a sign-out and a new browser; the local
+  // copy above only paints the next reload before the server answers.
+  api("/api/preferences", {
+    method: "POST",
+    body: JSON.stringify({ theme: themeById(id).id }),
+  }).catch(() => {});
   showToast(`${themeById(id).name} applied.`);
 }
 
@@ -310,6 +372,10 @@ function applyBootstrap(data) {
   state.items = data.items ?? [];
   state.tree = data.tree ?? [];
   state.ai = data.ai ?? state.ai;
+  // The reader's stored palette outranks this browser's copy: a fresh browser
+  // or a new sign-in should not land on the default theme.
+  const storedThemeId = data.preferences?.theme;
+  if (storedThemeId && storedThemeId !== state.theme) setTheme(storedThemeId, { save: true });
   state.configured.ai = data.configured?.ai ?? state.ai?.ready ?? false;
   state.configured.google = data.configured?.google ?? state.configured.google;
   state.deploy = data.deploy ?? state.deploy;
@@ -566,15 +632,19 @@ function signInHTML() {
                 <button class="btn primary" type="submit" ${state.opening ? "disabled" : ""}>${state.opening ? `<span class="spinner"></span>Opening…` : `Open local folder ${icon("arrow", 15)}`}</button>
               </form>
               <p class="landing-fine mono">Markdown stays on this machine. Nothing is uploaded.</p>
-              <div class="landing-or"><span>or keep it in Drive</span></div>`
+              ${state.configured.google ? `<div class="landing-or"><span>or keep it in Drive</span></div>` : ""}`
             : `<p class="landing-fine mono">This deployment has no local disk. Use Google Drive below.</p>`
         }
 
-        <a class="landing-google" href="/auth/google">
+        ${
+          state.configured.google
+            ? `<a class="landing-google" href="/auth/google">
           <span class="landing-google-icon">${icon("cloud", 17)}</span>
           <span class="landing-google-copy"><strong>Continue with Google</strong><span>Keep the same shelf on every device</span></span>
           ${icon("chevron", 16)}
-        </a>
+        </a>`
+            : ""
+        }
         ${state.authError ? `<p class="auth-error">${esc(state.authError)}</p>` : ""}
       </div>
 
@@ -766,7 +836,7 @@ function sidebarHTML() {
         <div class="vault-path" title="${esc(state.storage?.label ?? "")}">${state.mode === "local" ? icon("folder", 15) : icon("cloud", 15)}<span>${esc(storageShortLabel())}</span></div>
         <button class="link-btn" data-action="nav" data-nav="vault">Browse files ${icon("arrow", 14)}</button>
         ${
-          state.mode === "local" && !state.deploy.serverless
+          state.mode === "local" && !state.deploy.serverless && state.configured.google
             ? `<a class="link-btn sync-link" href="/auth/google?sync=1">${icon("cloud", 14)}Sync to Google</a>`
             : state.sync.pending
               ? `<button class="link-btn sync-link" data-action="sync-run">${icon("sync", 14)}Copy to Drive</button>`
@@ -997,19 +1067,26 @@ function shelfPageHTML() {
     ${
       shown.length === 0
         ? `<div class="empty"><p>Nothing here yet.</p><span>Paste a link and Shelf will suggest this shelf if it fits.</span></div>`
-        : `<div class="note-grid">
+        : `<div class="flip-grid">
             ${shown
               .map(
-                (item) => `<button class="note-card" data-action="open-item" data-id="${item.id}">
-                  <span class="note-card-top">
+                (item) => `<button class="flip-card" data-action="flip-open" data-id="${item.id}" aria-label="Open ${esc(item.title)}">
+                  <span class="fc-top">
                     ${monogramHTML(item.source)}
                     <span class="mono muted">${esc(item.source)}</span>
+                    <span class="fc-ext">${icon("external", 13)}</span>
                   </span>
-                  <span class="note-card-title">${esc(item.title)}</span>
-                  <span class="note-card-summary">${esc(item.summary)}</span>
-                  <span class="note-card-foot">
-                    <span class="mini-tags">${item.tags.slice(0, 3).map((tag) => `<span class="mini-tag">${esc(tag)}</span>`).join("")}</span>
-                    <span class="row-open">${icon("external", 14)}</span>
+                  <span class="fc-title">${esc(item.title)}</span>
+                  <span class="fc-sum">${esc(item.summary || "No summary yet.")}</span>
+                  <span class="fc-foot">
+                    <span class="mini-tags">${item.tags
+                      .slice(0, 2)
+                      .map((tag) => `<span class="mini-tag">${esc(tag)}</span>`)
+                      .join("")}${
+                        item.tags.length > 2
+                          ? `<span class="mini-tag more">+${item.tags.length - 2}</span>`
+                          : ""
+                      }</span>
                   </span>
                 </button>`
               )
@@ -1598,7 +1675,8 @@ function providerCardHTML(provider) {
 }
 
 function syncCardHTML() {
-  if (state.deploy.serverless) return "";
+  // No Google client on this server: there is nothing to sign in to or sync.
+  if (state.deploy.serverless || !state.configured.google) return "";
   const local = state.mode === "local";
   return `<section class="block">
     <div class="section-head">${labelHTML("02", "Google Drive sync")}<span class="section-meta">${local ? "copy this folder into Drive" : "Drive is the active storage"}</span></div>
@@ -1854,6 +1932,408 @@ function itemPanelHTML(item) {
     </div>
   </div>`;
 }
+
+/* ------------------------------------------------------------------ */
+/* flip cards: a grid card flies out and turns over the whole note      */
+/* ------------------------------------------------------------------ */
+
+const flipRoot = document.createElement("div");
+flipRoot.id = "flip-root";
+flipRoot.innerHTML = `<div class="flip-stage" role="dialog" aria-modal="true" aria-label="Saved link details" aria-hidden="true">
+  <div class="flip-backdrop" data-flip-close></div>
+  <div class="flip-shell">
+    <div class="flip-inner">
+      <div class="flip-face front"></div>
+      <div class="flip-face back"></div>
+    </div>
+  </div>
+  <button class="flip-close" data-flip-close aria-label="Close details"><span class="label">Close</span><span class="x">✕</span></button>
+  <div class="flip-hint">
+    <span class="hint-desktop"><b>← →</b> browse · <b>click</b> to flip · <b>Esc</b> close</span>
+    <span class="hint-touch"><b>swipe</b> to browse · <b>tap</b> to flip</span>
+  </div>
+</div>`;
+document.body.appendChild(flipRoot);
+
+const flipStage = flipRoot.querySelector(".flip-stage");
+const flipShell = flipRoot.querySelector(".flip-shell");
+const flipInner = flipRoot.querySelector(".flip-inner");
+const flipFront = flipRoot.querySelector(".flip-face.front");
+const flipBack = flipRoot.querySelector(".flip-face.back");
+
+const flipState = { open: false, id: null, flipped: false, settled: false, busy: false, list: [] };
+
+function flipCardEl(id) {
+  return [...document.querySelectorAll(".flip-card")].find((card) => card.dataset.id === id) ?? null;
+}
+
+function flipFrontHTML(item) {
+  return `
+    <div class="fc-top">
+      ${monogramHTML(item.source)}
+      <span class="mono muted">${esc(item.source)}</span>
+      <span class="flip-tip">Details <span>⟳</span></span>
+    </div>
+    <h3>${esc(item.title)}</h3>
+    <p class="flip-sum">${esc(item.summary || "No summary yet.")}</p>
+    <div class="flip-divider"></div>
+    <div class="mini-tags">${(item.tags ?? [])
+      .map((tag) => `<span class="mini-tag">${esc(tag)}</span>`)
+      .join("")}</div>
+    <p class="flip-touch">Tap to flip · swipe for the next card</p>`;
+}
+
+function flipBackHTML(item) {
+  const shelf = shelfOfItem(item);
+  const shelves = state.shelves.filter((entry) => item.shelves.includes(entry.id));
+  const concepts = conceptsOfItem(item);
+  const connections = (item.connections ?? []).slice(0, 3);
+  const related = relatedItemsOf(item.id).slice(0, 4);
+  const keyPoints = item.keyPoints ?? [];
+  const insights = item.insights ?? [];
+  const tags = item.tags ?? [];
+  const savedOn = String(item.saved ?? "").slice(0, 10);
+
+  return `
+    <header class="fb-head">
+      <div class="fb-eyebrow">
+        <b>${esc(item.source)}</b><span>·</span><span>${esc(item.domain || "unknown")}</span>
+        ${savedOn ? `<span>·</span><span>saved ${esc(savedOn)}</span>` : ""}
+        ${shelf ? `<span>·</span><span>${esc(shelf.name)}</span>` : ""}
+      </div>
+      <h3>${esc(item.title)}</h3>
+      <div class="fb-chips">${
+        shelves.length
+          ? shelves.map((entry) => shelfChipHTML(entry)).join("")
+          : `<span class="shelf-chip empty">Inbox · no shelf yet</span>`
+      }</div>
+    </header>
+    <div class="fb-body">
+      <div class="fb-col">
+        <section><h4>Summary</h4><p>${esc(item.summary || "No summary yet.")}</p></section>
+        ${
+          item.whereUseful?.length
+            ? `<section class="fb-callout"><h4>Where this will be useful</h4><ul>${item.whereUseful
+                .map((point) => `<li>${esc(point)}</li>`)
+                .join("")}</ul></section>`
+            : ""
+        }
+        ${
+          concepts.length
+            ? `<section><h4>Concepts</h4><div class="fb-tags">${concepts
+                .map(
+                  (concept) =>
+                    `<button class="fb-chip" data-action="flip-concept" data-id="${esc(concept.id)}">${esc(concept.label)}</button>`
+                )
+                .join("")}</div></section>`
+            : ""
+        }
+        ${
+          connections.length
+            ? `<section><h4>Connections</h4><div class="fb-conns">${connections
+                .map((entry) => {
+                  const match = state.items.find(
+                    (other) => other.title.toLowerCase() === String(entry.title).toLowerCase()
+                  );
+                  const body = `<span class="t">${esc(entry.title)}</span><span class="s">${esc(entry.why || "")}</span>`;
+                  return match
+                    ? `<button class="fb-conn" data-action="flip-open" data-id="${esc(match.id)}">${body}</button>`
+                    : `<div class="fb-conn">${body}</div>`;
+                })
+                .join("")}</div></section>`
+            : ""
+        }
+        ${
+          tags.length
+            ? `<section><h4>Tags</h4><div class="fb-tags">${tags
+                .map((tag) => `<span class="fb-chip">${esc(tag)}</span>`)
+                .join("")}</div></section>`
+            : ""
+        }
+      </div>
+      <div class="fb-col">
+        ${
+          keyPoints.length
+            ? `<section><h4>Key points</h4><ol>${keyPoints
+                .map((point) => `<li>${esc(point)}</li>`)
+                .join("")}</ol></section>`
+            : ""
+        }
+        ${
+          insights.length
+            ? `<section><h4>Why it matters</h4><ol>${insights
+                .map((point) => `<li>${esc(point)}</li>`)
+                .join("")}</ol></section>`
+            : ""
+        }
+        <section><h4>Related in your library</h4>${
+          related.length
+            ? `<div class="fb-conns">${related
+                .map(
+                  (other) =>
+                    `<button class="fb-conn" data-action="flip-open" data-id="${esc(other.id)}"><span class="t">${esc(
+                      other.title
+                    )}</span><span class="s">${esc(String(other.saved ?? "").slice(0, 10))} · shares a concept</span></button>`
+                )
+                .join("")}</div>`
+            : `<p><strong>${backlinkCount(item)}</strong> notes share a concept with this one. Save a second source to make the connection explicit.</p>`
+        }</section>
+        <section>
+          <h4>Your note <span class="note-state" data-note-state="${esc(item.id)}">${
+            state.noteState[item.id] === "saving"
+              ? "Saving…"
+              : state.noteState[item.id] === "saved"
+                ? "Saved"
+                : ""
+          }</span></h4>
+          <textarea class="note-input fb-note" data-note="${esc(item.id)}" rows="3" placeholder="Why this matters, what to do with it…">${esc(
+            state.notes[item.id] ?? item.note ?? ""
+          )}</textarea>
+        </section>
+        <section>
+          <h4>File</h4>
+          <div class="fb-path">${esc(item.file ?? "")}</div>
+          <div class="fb-saved">${state.mode === "local" ? "Saved to your local folder as Markdown." : "Saved to Drive as Markdown."}</div>
+        </section>
+      </div>
+    </div>
+    <footer class="fb-foot">
+      <button type="button" class="btn ghost sm" data-flip-back>⟲ Flip back</button>
+      <button type="button" class="btn ghost sm" data-action="item-refresh" data-id="${esc(item.id)}" ${state.refreshing === item.id ? "disabled" : ""}>${icon("refresh", 13)}${state.refreshing === item.id ? "Reading…" : "Re-read"}</button>
+      <a class="btn primary sm" href="${esc(item.url)}" target="_blank" rel="noreferrer">${icon("external", 13)} Open original</a>
+    </footer>`;
+}
+
+function paintFlip() {
+  const item = byId(state.items, flipState.id);
+  if (!item) return;
+  const shelf = shelfOfItem(item);
+  flipStage.style.setProperty("--fc-accent", shelf?.color ?? "var(--accent)");
+  flipFront.innerHTML = flipFrontHTML(item);
+  flipBack.innerHTML = flipBackHTML(item);
+  flipBack.querySelector("[data-flip-back]")?.addEventListener("click", (event) => {
+    event.stopPropagation();
+    setFlipFlipped(false);
+  });
+}
+
+function placeFlipShellFrom(rect) {
+  const width = flipShell.offsetWidth || 1;
+  const height = flipShell.offsetHeight || 1;
+  const scale = Math.min(rect.width / width, 1);
+  const x = rect.left + rect.width / 2 - (width * scale) / 2;
+  const y = rect.top + rect.height / 2 - (height * scale) / 2;
+  flipShell.style.transform = `translate(${x}px, ${y}px) scale(${scale})`;
+}
+
+function centreFlipShell() {
+  const width = flipShell.offsetWidth || 1;
+  const height = flipShell.offsetHeight || 1;
+  flipShell.style.transform = `translate(${(window.innerWidth - width) / 2}px, ${
+    (window.innerHeight - height) / 2
+  }px) scale(1)`;
+}
+
+function settleFlip() {
+  if (!flipState.open) return;
+  flipState.settled = true;
+  flipState.busy = false;
+  flipStage.classList.add("settled");
+}
+
+function openFlip(id, source) {
+  const item = byId(state.items, id);
+  if (!item) return;
+  if (flipState.open) {
+    swapFlipTo(id);
+    return;
+  }
+
+  const cards = [...document.querySelectorAll(".flip-card")];
+  flipState.list = cards.map((card) => card.dataset.id).filter(Boolean);
+  if (!flipState.list.includes(id)) flipState.list.push(id);
+  flipState.id = id;
+  flipState.open = true;
+  flipState.flipped = false;
+  flipState.settled = false;
+  flipState.busy = true;
+
+  paintFlip();
+  flipInner.classList.remove("flipped");
+  flipStage.classList.remove("settled");
+
+  const card = source?.closest?.(".flip-card") ?? flipCardEl(id);
+  card?.classList.add("is-source");
+  document.body.classList.add("flipping");
+  flipStage.classList.add("open");
+  flipStage.setAttribute("aria-hidden", "false");
+
+  const rect = card?.getBoundingClientRect();
+  if (rect) {
+    flipShell.style.transition = "none";
+    flipShell.style.opacity = "0.35";
+    placeFlipShellFrom(rect);
+    void flipShell.offsetWidth; // flush the start state so the flight has a from-value
+  }
+  flipShell.style.transition = "";
+  flipShell.style.opacity = "1";
+  centreFlipShell();
+
+  if (reduceMotion.matches) {
+    flipInner.classList.add("flipped");
+    flipState.flipped = true;
+    settleFlip();
+    return;
+  }
+
+  window.setTimeout(() => {
+    if (!flipState.open) return;
+    flipInner.classList.add("flipped");
+    flipState.flipped = true;
+  }, 240);
+  window.setTimeout(settleFlip, 240 + 780 + 40);
+}
+
+function closeFlip() {
+  if (!flipState.open) return;
+  const card = flipCardEl(flipState.id);
+
+  flipState.open = false;
+  flipState.settled = false;
+  flipState.busy = true;
+  flipStage.classList.remove("settled");
+
+  if (flipState.flipped) {
+    flipInner.classList.remove("flipped");
+    flipState.flipped = false;
+  }
+
+  flipShell.style.transition = "";
+  if (card) {
+    placeFlipShellFrom(card.getBoundingClientRect());
+    card.classList.remove("is-source");
+  }
+  flipShell.style.opacity = "0";
+  document.body.classList.remove("flipping");
+
+  window.setTimeout(
+    () => {
+      flipStage.classList.remove("open");
+      flipStage.setAttribute("aria-hidden", "true");
+      flipState.busy = false;
+      flipState.id = null;
+      if (card) card.focus({ preventScroll: true });
+    },
+    reduceMotion.matches ? 0 : 320
+  );
+}
+
+function setFlipFlipped(next) {
+  if (!flipState.open || next === flipState.flipped) return;
+  flipState.flipped = next;
+  flipInner.classList.toggle("flipped", flipState.flipped);
+}
+
+function toggleFlip() {
+  if (!flipState.settled) return;
+  setFlipFlipped(!flipState.flipped);
+}
+
+function swapFlipTo(id) {
+  if (!flipState.open || flipState.busy || id === flipState.id) return;
+  if (!byId(state.items, id)) return;
+  flipState.busy = true;
+  flipStage.classList.remove("settled");
+  flipInner.classList.remove("flipped");
+  flipState.flipped = false;
+  flipShell.classList.add("is-swapping");
+
+  const previous = flipCardEl(flipState.id);
+  window.setTimeout(() => {
+    if (!flipState.open) return;
+    previous?.classList.remove("is-source");
+    flipState.id = id;
+    flipCardEl(id)?.classList.add("is-source");
+    paintFlip();
+    flipShell.classList.remove("is-swapping");
+
+    window.setTimeout(() => {
+      if (!flipState.open) return;
+      flipInner.classList.add("flipped");
+      flipState.flipped = true;
+      window.setTimeout(() => {
+        if (!flipState.open) return;
+        flipState.busy = false;
+        flipStage.classList.add("settled");
+      }, 780 + 30);
+    }, 70);
+  }, 280);
+}
+
+function stepFlip(direction) {
+  if (!flipState.open || flipState.busy || flipState.list.length < 2) return;
+  const index = flipState.list.indexOf(flipState.id);
+  if (index < 0) return;
+  const next = flipState.list[(index + direction + flipState.list.length) % flipState.list.length];
+  swapFlipTo(next);
+}
+
+flipRoot.addEventListener("click", (event) => {
+  if (event.target.closest("[data-flip-close]")) closeFlip();
+});
+
+// One gesture handler for mouse and touch: tap the front flips, a swipe browses.
+let flipPointer = null;
+flipShell.addEventListener("pointerdown", (event) => {
+  if (event.target.closest("a, button, input, textarea, select, label")) {
+    flipPointer = null;
+    return;
+  }
+  flipPointer = { x: event.clientX, y: event.clientY };
+});
+flipShell.addEventListener("pointerup", (event) => {
+  if (!flipPointer) return;
+  const dx = event.clientX - flipPointer.x;
+  const dy = event.clientY - flipPointer.y;
+  flipPointer = null;
+  if (Math.abs(dx) > 55 && Math.abs(dx) > Math.abs(dy) * 1.2) {
+    stepFlip(dx < 0 ? 1 : -1);
+    return;
+  }
+  // The back is for reading — flipping back is a button, not a stray tap.
+  if (flipState.flipped) return;
+  if (Math.abs(dx) < 12 && Math.abs(dy) < 12) toggleFlip();
+});
+flipShell.addEventListener("pointercancel", () => {
+  flipPointer = null;
+});
+
+document.addEventListener("keydown", (event) => {
+  if (!flipState.open) return;
+  if (event.key === "Escape") {
+    event.preventDefault();
+    closeFlip();
+  } else if (event.key === "ArrowRight") {
+    event.preventDefault();
+    stepFlip(1);
+  } else if (event.key === "ArrowLeft") {
+    event.preventDefault();
+    stepFlip(-1);
+  } else if (event.key === " " || event.key === "Enter") {
+    if (event.target.closest?.(".flip-shell")) {
+      event.preventDefault();
+      toggleFlip();
+    }
+  }
+});
+
+window.addEventListener("resize", () => {
+  if (!flipState.open) return;
+  flipShell.style.transition = "none";
+  centreFlipShell();
+  void flipShell.offsetWidth;
+  flipShell.style.transition = "";
+});
 
 const captureSteps = [
   "Fetching page",
@@ -2353,6 +2833,8 @@ async function refreshItem(id) {
   }
   state.refreshing = null;
   endAction(`refresh:${id}`);
+  // The note was rewritten under an open flip card; show the new version.
+  if (flipState.open && flipState.id === id) paintFlip();
   showToast(message, tone);
 }
 
@@ -2802,6 +3284,13 @@ document.addEventListener("click", (event) => {
       return;
     case "open-item":
       openItem(target.dataset.id);
+      return;
+    case "flip-open":
+      openFlip(target.dataset.id, target);
+      return;
+    case "flip-concept":
+      closeFlip();
+      openConcept(target.dataset.id);
       return;
     case "close-panel":
       window.clearTimeout(captureTimers);
